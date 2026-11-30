@@ -11,13 +11,15 @@
 
 Lecture12 8~9·22쪽의 학생용 입력은 Waffle Pi의 카메라다. Pi에서 IMX219를 320×240으로 송출하고 노트북에서 ROS 2 Humble, conda 환경 `ire_ai`(Python 3.10), PyTorch 2.7.1+cu128을 사용했다. 공식 설치 스크립트의 마지막 검사에서 CUDA와 네 도구가 통과했다. [iCIR 설치 및 예제](https://github.com/iCIRLab/icir_ire_lecture/tree/a3ddb05a3e8a4bcaf7dfeb0962a57664bbd9d699/ire_week12_ai_demo)
 
-Pi에서 ROS와 키트의 camera_ros 작업공간을 불러온 뒤 카메라를 켠다.
+iCIR 8강의 [키트 보정 파일](https://github.com/iCIRLab/icir_ire_lecture/blob/a3ddb05a3e8a4bcaf7dfeb0962a57664bbd9d699/ire_week08_vision/config/pi_camera_320x240.yaml)을 Pi의 `~/.ros/camera_info/pi_camera_320x240.yaml`에 준비하고 카메라를 켠다.
 
 ```bash
 source /opt/ros/humble/setup.bash
 source ~/lecture08-camera_ws/install/setup.bash
 export ROS_DOMAIN_ID=4 ROS_LOCALHOST_ONLY=0
-ros2 run camera_ros camera_node --ros-args -p format:=RGB888 -p width:=320 -p height:=240
+ros2 run camera_ros camera_node --ros-args -p format:=RGB888 -p width:=320 -p height:=240 \
+  -p frame_id:=camera_rgb_optical_frame \
+  -p "camera_info_url:=file://$HOME/.ros/camera_info/pi_camera_320x240.yaml"
 ```
 
 노트북은 노드별로 터미널을 열고 아래 환경을 사용한다. 최초 설치 절차와 모델 다운로드는 위 iCIR 문서를 따른다.
@@ -54,6 +56,7 @@ python3 cup_mask.py results/cup-input.png /tmp/cup-mask.png
 
 ![같은 컵 이미지에 표시한 YOLO 박스와 SAM 마스크](screenshots/cup-detection-mask.png)
 
+- 노트북에서 압축 영상 2장을 320×240으로 디코딩하고 같은 실행에서 보정 메시지 5개를 수신했다. [카메라 수신값](results/camera-reception.json)
 - 실시간 검사에서는 Pi 원본 영상 59장을 받았다. 강의 SAM 창에서 컵 몸통을 클릭했을 때 `/sam/target`은 `193 188 12201`이었다. 첫 구도에서 YOLOv8s는 컵을 `bottle 0.75`로 오분류했다.
 - 재촬영한 커피 컵은 YOLOv8n 설정에서 0/7장, YOLOv8s 설정에서 7/7장에 `cup`이 나왔다. 그중 한 장은 같은 위치에 `bottle`도 함께 나왔다. 첫 장의 컵 신뢰도는 0.796이었다. 그 박스로 분할한 마스크는 뚜껑과 몸통을 포함했고, 중심은 (164, 165), 면적은 14,496픽셀이었다. [프레임별 출력](results/cup-detections.json)
 - Whisper가 내장 마이크로 받은 문장을 “빨간 블록 가져와”로 전사했다. Llama는 같은 문장을 별도로 `/voice_cmd`로 받아 `/mission_goal`에 `pick`을 발행했다. 아래 캡처는 각각 전사한 줄과 노트북 전용 ROS 도메인에서 수신한 JSON이다.
