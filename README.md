@@ -1,6 +1,6 @@
 # 지능로봇실습
 
-Ubuntu 22.04와 ROS 2 Humble에서 진행한 2~11주차 실습이다. 주차를 누르면 코드와 실행 방법, 결과 기록을 볼 수 있다.
+Ubuntu 22.04와 ROS 2 Humble에서 진행한 2~12주차 실습이다. 주차를 누르면 코드와 실행 방법, 결과 기록을 볼 수 있다.
 
 | 주차 · 실습 | 구현과 결과 | 대표 장면 |
 | --- | --- | :---: |
@@ -14,5 +14,6 @@ Ubuntu 22.04와 ROS 2 Humble에서 진행한 2~11주차 실습이다. 주차를 
 | [09 · 실물 지도 작성](week09/README.md) | 저속으로 주행하며 만든 지도를 저장하고 다시 불러왔다. 지도는 157 × 165셀, 해상도는 0.05 m/셀이다. | [<img src="week09/results/map_preview.png" width="148" alt="저장한 점유격자 지도">](week09/results/map_preview.png) |
 | [10 · Nav2 두 지점 주행](mission3/README.md) | 일반 주행과 장애물 주행에서 각각 A 도착 후 B를 보냈고, 두 목표 모두 성공 응답을 받았다. | [<img src="mission3/screenshots/a_obstacle_b.jpg" width="148" alt="상자 옆을 지나는 TurtleBot3">](mission3/screenshots/a_obstacle_b.jpg) |
 | [11 · 로봇 팔 상자 이송](mission4/README.md) | 베이스를 고정하고 팔과 그리퍼를 여섯 단계로 제어해 A의 상자를 B에 세워 놓았다. | [<img src="mission4/screenshots/placement.jpg" width="148" alt="그리퍼가 물러난 뒤 B에 세워진 상자">](mission4/screenshots/placement.jpg) |
+| [12 · 로봇 AI 도구](week12/README.md) | Pi 카메라의 컵을 탐지·분할하고, 한국어 발화 전사와 텍스트 명령의 JSON 출력을 확인했다. | [<img src="week12/screenshots/cup-detection-mask.png" width="148" alt="컵의 탐지 박스와 분할 마스크">](week12/screenshots/cup-detection-mask.png) |
 
 [이동형 상자 이송 부록](appendix/mobile_pick_place/README.md) · [실행 환경](docs/REPRODUCIBILITY.md) · [코드 출처와 담당 범위](docs/PROVENANCE.md)
