@@ -4,6 +4,12 @@
 
 기준 환경은 Ubuntu 22.04와 ROS 2 Humble이다. 실습별 패키지·추가 의존성은 해당 README에서 설치한다. 전체 저장소를 한 작업공간으로 빌드하지 않고 아래 단위를 사용한다.
 
+주차별 명령은 저장소 경로를 `~/intelligent_robot_practice`로 가정한다. 처음 받는 PC에서는 아래처럼 폴더 이름을 지정한다. 이미 받은 사본을 사용할 때는 명령의 저장소 경로를 그 위치로 바꾼다.
+
+```bash
+git clone https://github.com/ktw25079/Intelligent_Robot_Practice.git "$HOME/intelligent_robot_practice"
+```
+
 ## 실행 단위
 
 | 실습 | 실행 위치·빌드 | ROS 환경 | 장치 |
