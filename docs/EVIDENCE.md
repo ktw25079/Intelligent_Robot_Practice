@@ -28,7 +28,7 @@
 [Repository checks](../.github/workflows/verify.yml)는 push·pull request마다 다음을 실행한다. 로컬에서도 같은 명령을 사용할 수 있다.
 
 ```bash
-python3 tools/check_repository.py
+python3 .github/scripts/check_repository.py
 PYTHONPATH=mission1/mission1_202302200 \
   python3 -m unittest discover -s mission1/mission1_202302200/test -v
 ```

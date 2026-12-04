@@ -43,6 +43,6 @@ Mission 2에서는 공유기(`192.168.0.*`)를, 9주차 지도 작성에서는 �
 
 ## 자동 검사와 현장 검사
 
-`python3 tools/check_repository.py`는 표준 라이브러리와 Git·Bash로 실행하며 ROS를 필요로 하지 않는다. Mission 1의 운동 제어기 시험도 ROS 없이 실행할 수 있다. CI 구성은 [GitHub의 Python 워크플로 안내](https://docs.github.com/en/actions/tutorials/build-and-test-code/python)를 참고한다.
+`python3 .github/scripts/check_repository.py`는 표준 라이브러리와 Git·Bash로 실행하며 ROS를 필요로 하지 않는다. Mission 1의 운동 제어기 시험도 ROS 없이 실행할 수 있다. CI 구성은 [GitHub의 Python 워크플로 안내](https://docs.github.com/en/actions/tutorials/build-and-test-code/python)를 참고한다.
 
 이 검사로 통과를 확인할 수 없는 ROS 통신·GUI·하드웨어 상태는 각 실습의 절차로 별도 확인한다. 실물 구동을 CI나 저장소 검사 스크립트가 자동으로 시작하지 않는다.

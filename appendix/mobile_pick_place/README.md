@@ -136,7 +136,7 @@ PC의 MoveIt/RViz는 교시·준비 단계에서 `ros2 launch turtlebot3_manipul
 
 첫 구간은 `mission_start`부터, 이후 구간은 직전 완료 이벤트부터 계산하여 대기·상태 전환 시간도 포함한다. 이 실행에서는 이송 구간이 가장 길었고, 근접 재정합 2회가 포함됐다. 구간 시간만으로 재정합 자체의 비용이나 수정 전후 개선량을 분리하지 않는다. [구간 경계·원본 해시](results/run11_timing.json)
 
-저장소 루트에서 `python3 tools/summarize_saved_runs.py --check`를 실행하면 Mission 3·4의 시간 요약이 원본 로그와 일치하는지 확인한다. 로봇이나 ROS를 실행하지 않는다.
+저장소 루트에서 `python3 .github/scripts/summarize_saved_runs.py --check`를 실행하면 Mission 3·4의 시간 요약이 원본 로그와 일치하는지 확인한다. 로봇이나 ROS를 실행하지 않는다.
 
 
 <details>
