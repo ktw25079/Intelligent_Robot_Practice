@@ -47,8 +47,6 @@ bash "$HOME/intelligent_robot_practice/week02/run_demo.sh" listener
 
 ### 3. Python 코드 이해 및 실행
 
-
-
 기본 데모를 각 터미널에서 `Ctrl+C`로 종료한 뒤 실행한다.
 
 **터미널 1 — Python 발행자:**
@@ -71,19 +69,8 @@ python3 "$HOME/intelligent_robot_practice/week02/listener.py"
 
 ## 결과
 
-저장된 기본 데모 로그에서 talker의 `Hello World: N`을 listener가 같은 번호로 수신한 것을 확인했다. 아래는 시간 정보를 생략한 실제 로그 발췌다.
+12월 4일 같은 PC에서 기본 데모를 다시 실행해 두 터미널을 한 화면에 기록했다. 왼쪽에서 talker가 1초마다 보낸 `Hello World: 1`부터 `5`까지 오른쪽 listener에 같은 순서로 표시됐다.
 
-```text
-[talker]: Publishing: 'Hello World: 1'
-[listener]: I heard: [Hello World: 1]
-```
+![기본 데모를 동시에 실행한 두 터미널의 발행·수신 메시지 1~5](screenshots/talker-listener.png)
 
-통신 구조는 `/talker → /chatter → /listener`이다. 저장된 로그와 캡처는 기본 데모 실행 자료이며, 별도 Python 파일의 실행 결과는 포함하지 않는다.
-
-| Talker: 번호가 증가하는 메시지 발행 | Listener: 같은 메시지 수신 |
-| --- | --- |
-| ![발행 결과](screenshots/talker_202302200.png) | ![수신 결과](screenshots/listener_202302200.png) |
-
-[발행 로그](results/talker.log) · [수신 로그](results/listener.log)
-
-Lecture02 PDF 34쪽은 발행·수신 터미널이 함께 보이는 한 장의 캡처를 요구한다. 현재 저장된 두 이미지는 별도 창 캡처이므로 동시 실행 화면을 다시 기록해야 한다.
+9월 15일 실행의 로그와 개별 창 캡처도 확인할 수 있다. 두 실행은 모두 ROS 2 기본 데모를 사용했다. [발행 로그](results/talker.log) · [수신 로그](results/listener.log) · [발행 창](screenshots/talker_202302200.png) · [수신 창](screenshots/listener_202302200.png)
