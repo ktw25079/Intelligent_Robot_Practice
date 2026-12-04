@@ -122,10 +122,10 @@ ros2 run ire_week10_nav_demo go_to_pose_202302200 \
 
 ## 결과
 
-| 구분 | 실물 영상 | RViz 녹화 | 실행 로그 |
+| 구분 | 실물 영상 다운로드 | RViz 녹화 다운로드 | 실행 로그 |
 | --- | --- | --- | --- |
-| 일반 A→B | [31.248초 MP4](results/videos/a_to_b.mp4) | [47.534초 MKV](results/videos/rviz_no_obstacle_01.mkv) | [no_obstacle_01](results/logs/no_obstacle_01.jsonl) |
-| 장애물 경유 A→B | [15.682초 MP4](results/videos/a_obstacle_b.mp4) | [39.734초 MKV](results/videos/rviz_with_obstacle_04.mkv) | [with_obstacle_04](results/logs/with_obstacle_04.jsonl) |
+| 일반 A→B | [31.248초 MP4](results/videos/a_to_b.mp4?raw=true) | [47.534초 MKV](results/videos/rviz_no_obstacle_01.mkv?raw=true) | [no_obstacle_01](results/logs/no_obstacle_01.jsonl) |
+| 장애물 경유 A→B | [15.682초 MP4](results/videos/a_obstacle_b.mp4?raw=true) | [39.734초 MKV](results/videos/rviz_with_obstacle_04.mkv?raw=true) | [with_obstacle_04](results/logs/with_obstacle_04.jsonl) |
 
 두 로그 모두 A와 B에 대해 `TaskResult.SUCCEEDED`, 마지막에 `sequence_succeeded`를 기록했다. 실물 영상에서는 일반 이동과 상자가 있는 구간을 돌아가는 이동을 확인할 수 있다.
 
