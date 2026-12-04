@@ -18,13 +18,14 @@
 | [week09](../week09/README.md) | `week09/scripts/build.sh`로 지정 5개 빌드 | domain 4, localhost 0, wall time | PC + 실물 로봇 |
 | [Mission 3](../mission3/README.md) | `mission3/src`의 두 패키지를 `~/nav10_ws`에 배치 후 빌드 | domain 4, localhost 0, wall time | PC + 실물 로봇 / Nav2 |
 | [Mission 4](../mission4/README.md#과정) | Pi에서 실물 브링업, PC에서 Python 직접 실행 또는 `mission4/` 패키지 빌드 | domain 4, localhost 0 | 베이스 고정, OpenMANIPULATOR-X와 교시 위치의 상자 |
+| [week12](../week12/README.md) | PC의 Python 3.10 conda 환경 `ire_ai`에서 강의 노드 또는 `week12/cup_mask.py` 실행 | 실시간 Pi 영상은 domain 4, localhost 0. 저장한 컵 프레임은 ROS 연결 없이 재현 | 실시간은 Pi 카메라 + PC, 저장 영상은 PC와 모델 가중치 |
 | [이동형 부록](../appendix/mobile_pick_place/README.md) | Pi에서 독립 Python 실행, Mission 2 드라이버 overlay·NumPy 필요 | domain 4, localhost 0, wall time | 실물 로봇 / 기록 지도·교시 자세 |
 
 `ROS_DOMAIN_ID`는 실습 장비의 실제 그룹과 맞춘다. 다른 도메인으로 실행한 ros2 daemon의 결과가 남아 있으면 올바른 환경을 source한 뒤 `ros2 daemon stop`으로 재탐색한다. 다른 실습의 overlay를 한 터미널에 계속 겹쳐 source하지 않고 새 터미널에서 시작한다.
 
-## 현재 실물 네트워크
+## 실물 로봇 네트워크
 
-현재 운용은 휴대폰 핫스팟을 사용한다. Mission 2의 `192.168.0.*`와 공유기 설정은 당시 기록이며 현재 접속 주소가 아니다. 핫스팟 재연결 후 Pi 주소는 달라질 수 있다.
+Mission 2에서는 공유기(`192.168.0.*`)를, 9주차 지도 작성에서는 휴대폰 핫스팟을 사용했다. 핫스팟에 다시 연결할 때는 Pi에 새로 할당된 주소를 확인한다.
 
 1. PC와 Pi를 같은 핫스팟에 연결하고 현재 주소를 확인한다.
 2. `ssh ubuntu@<현재_Pi_IP>`로 접속한다.
@@ -36,7 +37,7 @@
 ## 입력과 시간 기준
 
 - 시뮬레이션의 `/clock`과 실물의 시스템 시간을 혼용하지 않는다. week09 Cartographer는 `use_sim` 인자 없이, Servo는 `use_sim:=false`로 실행한다.
-- camera → detector 실행에는 Image와 CameraInfo가 함께 필요하다. 기존 CSI 보정값을 C920 보정값으로 재사용하지 않는다.
+- week08의 ArUco 자세 추정에는 Image와 CameraInfo가 함께 필요하다. 기존 CSI 보정값을 C920 보정값으로 재사용하지 않는다.
 - rosbag 재생 전 실시간 입력 발행을 중지하거나 별도 토픽으로 분리한다. 저장된 week08 결과는 실시간 입력을 일시 정지한 상태의 재생이다.
 - `map.pgm`과 `map.yaml`은 함께 보관한다. YAML의 상대 이미지 경로가 유지되어야 한다.
 
