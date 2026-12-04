@@ -10,7 +10,7 @@ Ubuntu 22.04와 ROS 2 Humble에서 TurtleBot3의 주행, OpenMANIPULATOR-X의 �
 | [11 · 로봇 팔 상자 이송](mission4/README.md) | 실물에서 교시한 관절각으로 팔과 그리퍼를 순차 제어했다. 베이스를 고정한 한 번의 시연에서 상자를 A에서 B로 옮겼고, 그리퍼가 후퇴한 뒤에도 상자가 서 있었다. [팔·그리퍼 제어 코드](mission4/src/ire_week11_moveit/scripts/pick_demo_202302200.py) · [6단계 실행 로그](mission4/results/run.log) | [<img src="mission4/screenshots/placement.jpg" width="160" alt="B에 상자를 놓고 물러난 그리퍼">](mission4/results/mission4_202302200.mp4) [상자 이송 영상](mission4/results/mission4_202302200.mp4) |
 | [12 · 카메라 물체 인식](week12/README.md) | 같은 컵을 촬영한 7장을 비교하고, 첫 장에서 YOLOv8s의 컵 박스를 SAM 2에 전달했다. 320 × 240 영상에서 마스크 중심은 (164, 165), 면적은 14,496픽셀이었다. [재현 코드](week12/cup_mask.py) · [프레임별 검출값](week12/results/cup-detections.json) | [<img src="week12/screenshots/cup-detection-mask.png" width="160" alt="같은 컵의 탐지 박스와 분할 마스크">](week12/screenshots/cup-detection-mask.png) [탐지와 분할 비교](week12/screenshots/cup-detection-mask.png) |
 
-11주차를 확장한 별도 실험에서는 상자를 든 상태로 베이스를 이동한 뒤 배치했다. [이동형 상자 이송 코드와 실물 시연](appendix/mobile_pick_place/README.md)
+11주차를 확장한 별도 실험에서는 상자를 든 상태로 베이스를 이동한 뒤 배치했다. [이동형 상자 이송 코드와 실물 시연](mission4/mobile_pick_place/README.md)
 
 ## 기초 실습 · 2–9주차
 

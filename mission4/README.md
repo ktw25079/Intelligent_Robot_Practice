@@ -40,3 +40,5 @@ ros2 run ire_week11_moveit pick_demo_202302200
 [![상자를 파지해 B로 옮기고 그리퍼를 들어 올리는 모습](screenshots/pick-place.gif)](results/mission4_202302200.mp4)
 
 원본 0:30~2:00 구간의 12배속 영상이다. [1분 55초의 배치 사진](screenshots/placement.jpg)
+
+상자를 든 채 베이스도 이동한 확장 실험은 별도로 기록했다. [이동형 상자 이송 코드와 실물 시연](mobile_pick_place/README.md)

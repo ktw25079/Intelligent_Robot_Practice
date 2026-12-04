@@ -15,7 +15,7 @@
 | Mission 3 | iCIR 강의 Nav2 예제·ROBOTIS Navigation2 패키지 (Apache-2.0) | A·B 순차 목표 전송, 시간·odom 검사, 경로·결과 기록 및 실물 운용 | [목표 전송 코드](../mission3/src/ire_week10_nav_demo/ire_week10_nav_demo/go_to_pose_202302200.py) · [Nav2 설정](../mission3/config/nav2.yaml) |
 | Mission 4 | [iCIR 11주차 관절 자세 예제](https://github.com/iCIRLab/icir_ire_lecture/blob/a3ddb05a3e8a4bcaf7dfeb0962a57664bbd9d699/ire_week11_moveit/ire_week11_moveit/pick_demo.py) | 실물에서 교시한 목표각과 구간 시간을 지정하고, 팔·그리퍼 액션 완료 후 다음 단계를 실행 | [정지형 코드](../mission4/src/ire_week11_moveit/scripts/pick_demo_202302200.py) · [실물 결과](../mission4/README.md#결과) |
 | week12 | [iCIR 영상·언어 노드](https://github.com/iCIRLab/icir_ire_lecture/tree/a3ddb05a3e8a4bcaf7dfeb0962a57664bbd9d699/ire_week12_ai_demo)와 사전 학습 모델 | Pi 카메라로 같은 컵을 재촬영해 두 탐지 설정을 비교하고, 컵 박스를 SAM 2에 전달하는 재현 코드를 작성했다. Whisper와 Llama는 강의 노드를 실행해 출력을 확인했다. | [재현 코드](../week12/cup_mask.py) · [프레임별 결과](../week12/results/cup-detections.json) |
-| 이동형 부록 | iCIR Lecture11 MoveIt2의 6단계 교시 과제·ROBOTIS 컨트롤러 | 교시 궤적 생성·MoveIt 상태 유효성 확인, 팔 액션과 자체 베이스 제어 연동, 실행 상태 검사 | [실행·준비 코드](../appendix/mobile_pick_place/README.md#과정) · [원본 해시](../appendix/mobile_pick_place/SHA256SUMS) |
+| 이동형 부록 | iCIR Lecture11 MoveIt2의 6단계 교시 과제·ROBOTIS 컨트롤러 | 교시 궤적 생성·MoveIt 상태 유효성 확인, 팔 액션과 자체 베이스 제어 연동, 실행 상태 검사 | [실행·준비 코드](../mission4/mobile_pick_place/README.md#과정) · [원본 해시](../mission4/mobile_pick_place/SHA256SUMS) |
 
 강의 예제나 팀 제공 드라이버를 새로운 알고리즘의 독자 구현으로 표현하지 않는다. 개발·수정한 부분과 설치·운용·검증한 부분을 각 실습 문서에서 구분한다.
 

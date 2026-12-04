@@ -21,7 +21,7 @@
 | Mission 3 | [일반 주행 로그](../mission3/results/logs/no_obstacle_01.jsonl)·[장애물 주행 로그](../mission3/results/logs/with_obstacle_04.jsonl), [실물 영상·RViz](../mission3/README.md#결과) | 두 실행에서 A·B 성공 로그, 촬영 구간의 이동·회피 | 영상·로그 시각 동기화, 전 구간 무충돌 및 주행 중 장애물 투입 조건 전체는 미검증 |
 | Mission 4 | [정지형 시연 영상](../mission4/results/mission4_202302200.mp4) · [실행 로그](../mission4/results/run.log) | 한 번 실행해 6단계 완료. 영상에서 A 파지, 무낙하 이송, B 직립 배치와 후퇴 확인 | 약 160초는 첫 개방부터 브링업 복귀까지의 로그 경과 시간이다. 물체의 실제 상승 높이는 측정하지 않았다. |
 | week12 | [카메라 원본](../week12/results/cup-input.png) · [7장 검출값](../week12/results/cup-detections.json) · [분할 화면](../week12/screenshots/cup-detection-mask.png) · [음성 전사](../week12/screenshots/whisper.png) · [ROS 명령](../week12/screenshots/llama.png) | YOLOv8s(임계값 0.3)가 7장 모두에서 컵을 검출했다. 첫 장의 SAM 2 마스크는 14,496픽셀이었다. | 한 장에서 병도 중복 검출됐다. 비교 설정은 모델과 임계값이 함께 달랐다. 음성 전사와 텍스트 명령 발행은 각각 실행했다. |
-| 이동형 부록 | [run11 로그](../appendix/mobile_pick_place/results/continuous_run_11.log)·[요약](../appendix/mobile_pick_place/results/continuous_run_11_result.json), [시연 영상](../appendix/mobile_pick_place/README.md#실물-시연), [14개 시험](../appendix/mobile_pick_place/tests/) | 영상의 직립 배치·후퇴, 6단계 완료, B 추정 오차 0.04126m, odom 후퇴 0.09864m | 제어기 오류 후 조건부 수용 구간 포함. 영상·로그 프레임 동기화, 반복 성공률·외부 실측 오차 미검증 |
+| 이동형 부록 | [run11 로그](../mission4/mobile_pick_place/results/continuous_run_11.log)·[요약](../mission4/mobile_pick_place/results/continuous_run_11_result.json), [시연 영상](../mission4/mobile_pick_place/README.md#실물-시연), [14개 시험](../mission4/mobile_pick_place/tests/) | 영상의 직립 배치·후퇴, 6단계 완료, B 추정 오차 0.04126m, odom 후퇴 0.09864m | 제어기 오류 후 조건부 수용 구간 포함. 영상·로그 프레임 동기화, 반복 성공률·외부 실측 오차 미검증 |
 
 ## 자동 검사
 
@@ -45,7 +45,7 @@ PYTHONPATH=mission1/mission1_202302200 \
 
 외부 웹 링크 가용성, 영상 내용의 진위, 카메라 보정 정확도, ROS 노드 실행과 실물 동작은 CI 범위 밖이다. Mission 2 원본 패키지 내부 README와 SDK의 과거 Python 코드는 당시 소스 보존 대상이므로 현재 문서·Python 구문 검사에서는 제외하고 원본 해시로 확인한다.
 
-이동형 부록 시험은 `python3 -m unittest discover -s appendix/mobile_pick_place/tests -v`로 실행한다. NumPy를 먼저 설치한다. 보존 파일은 `appendix/mobile_pick_place/`에서 `sha256sum -c SHA256SUMS`로 확인한다.
+이동형 부록 시험은 `python3 -m unittest discover -s mission4/mobile_pick_place/tests -v`로 실행한다. NumPy를 먼저 설치한다. 보존 파일은 `mission4/mobile_pick_place/`에서 `sha256sum -c SHA256SUMS`로 확인한다.
 
 ## 결과를 추가할 때
 
