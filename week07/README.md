@@ -1,4 +1,4 @@
-# week07 실습 정리
+# week07 실습 정리 · URDF 4링크 모델과 관절 좌표 변환
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
