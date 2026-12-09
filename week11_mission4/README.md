@@ -1,4 +1,4 @@
-# Mission 4 · 정지형 Pick & Place
+# Mission 4 · OpenMANIPULATOR-X 상자 파지·이송
 
 ## 목표
 
