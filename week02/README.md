@@ -1,4 +1,4 @@
-# week02 실습 정리
+# week02 실습 정리 · ROS 2 talker·listener 토픽 송수신
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
