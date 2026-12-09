@@ -1,4 +1,4 @@
-# week12 실습 정리
+# week12 실습 정리 · YOLOv8s 컵 탐지와 SAM 2 마스크 생성
 
 [전체 실습](../README.md) · [코드 출처와 담당 범위](../docs/PROVENANCE.md)
 
