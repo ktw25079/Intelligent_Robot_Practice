@@ -73,7 +73,7 @@ A 단계 중 하나라도 실패하면 미션은 팔을 접고 C로 가서 남�
 
 - Ubuntu 22.04, ROS 2 Humble
 - `~/ire_ws` 작업공간: ROBOTIS `turtlebot3_manipulation`과 `turtlebot3_home_service_challenge`(ArUco 검출기·도구)를 빌드해 둔다.
-- AI 환경: `~/Desktop/mission4/week12_env.bash`가 Python 환경을 활성화하고, 노트북에서 Ollama `llama3.2:3b`가 동작해야 한다. 경로가 다르면 [field_run.bash](ire_final_project/field_run.bash)의 `ai_env`를 바꾼다.
+- AI 환경: `~/Desktop/week11_mission4/week12_env.bash`가 Python 환경을 활성화하고, 노트북에서 Ollama `llama3.2:3b`가 동작해야 한다. 경로가 다르면 [field_run.bash](ire_final_project/field_run.bash)의 `ai_env`를 바꾼다.
 - Pi: SSH 별칭 `mapping-robot`. 다르면 `IRE_PI_HOST`로 지정한다. Pi 홈에 카메라 보정 파일 `pi_camera_320x240.yaml`을 둔다.
 
 `field_run.bash`는 패키지 옆의 `../docs/project-prep/`에서 프로필을 읽으므로, 이 폴더 구조(`project/ire_final_project`, `project/docs/project-prep`)를 그대로 둔다.
@@ -118,6 +118,8 @@ ROS 도메인 83과 Gazebo 포트 11467을 사용하며, 실물 도메인(4)과 
 | :---: | :---: |
 | [<img src="screenshots/sequence-20261209.jpg" width="420" alt="12-09 주행: 출발, A 파지, 운반, C 놓기">](results/videos/run_20261209.mp4?raw=true) | [<img src="screenshots/sequence-20261207.jpg" width="420" alt="12-07 주행: A 파지에서 C 놓기까지">](results/videos/run_20261207.mp4?raw=true) |
 | [MP4 받기 (720×1280, 2:01)](results/videos/run_20261209.mp4?raw=true) · [로그](results/logs/run_20261209_1205.log) | [MP4 받기 (720×1280, 2:12)](results/videos/run_20261207.mp4?raw=true) · [로그](results/logs/run_20261207_1213.log) |
+
+두 영상은 현재 코드보다 앞선 버전의 주행이다. 12-09 오후에 넣은 도착 재확인·C 재시도·팽창 반경 축소·A 직각 맞춤은 영상 뒤에 추가했고, 이 버전의 실물 결과는 아래 13:30 로그(영상 없음)로만 확인했다.
 
 원본 MOV(1080p HEVC)는 [GitHub Release `project-final`](https://github.com/ktw25079/Intelligent_Robot_Practice/releases/tag/project-final)에 올렸다.
 
