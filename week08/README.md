@@ -1,4 +1,4 @@
-# week08 실습 정리
+# week08 실습 정리 · ArUco 검출과 rosbag 재생
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
