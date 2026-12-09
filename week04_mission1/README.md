@@ -1,4 +1,4 @@
-# Mission 1 · turtlesim 사각 순찰
+# Mission 1 · turtlesim 사각 순찰과 정지·재개 서비스
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
