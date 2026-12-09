@@ -43,12 +43,12 @@ stateDiagram-v2
 
 ### 2. 최초 빌드
 
-저장소를 `~/intelligent_robot_practice`에 둔 경우 아래와 같이 `mission1`를 작업공간으로 사용한다. ROS 2 Humble 설치 후 필요한 패키지를 준비한다.
+저장소를 `~/intelligent_robot_practice`에 둔 경우 아래와 같이 `week04_mission1`을 작업공간으로 사용한다. ROS 2 Humble 설치 후 필요한 패키지를 준비한다.
 
 ```bash
 sudo apt update
 sudo apt install ros-humble-turtlesim ros-humble-std-srvs python3-colcon-common-extensions
-cd ~/intelligent_robot_practice/mission1
+cd ~/intelligent_robot_practice/week04_mission1
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install --packages-select mission1_202302200
 ```
@@ -93,11 +93,11 @@ ros2 service call /start_stop std_srvs/srv/SetBool "{data: true}"
 
 ### 5. 자동 시연 검증
 
-기존 launch를 종료하고 터미널 1에서 새로 실행한 뒤, 터미널 2에서 `mission1`로 이동한다. 아래 명령은 `results/`의 서비스 로그와 검증 JSON을 새 실행 결과로 덮어쓰므로, 기존 결과를 보관하려면 먼저 별도로 복사한다.
+기존 launch를 종료하고 터미널 1에서 새로 실행한 뒤, 터미널 2에서 `week04_mission1`로 이동한다. 아래 명령은 `results/`의 서비스 로그와 검증 JSON을 새 실행 결과로 덮어쓰므로, 기존 결과를 보관하려면 먼저 별도로 복사한다.
 수동 서비스 호출 대신 시작·정지 순서를 자동으로 진행하고, 두 바퀴 후 정지하며 검증 JSON을 저장한다.
 
 ```bash
-cd ~/intelligent_robot_practice/mission1
+cd ~/intelligent_robot_practice/week04_mission1
 source /opt/ros/humble/setup.bash
 python3 -u scripts/verify_patrol.py | tee results/patrol_demo_services.log
 ```
