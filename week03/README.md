@@ -1,4 +1,4 @@
-# week03 실습 정리
+# week03 실습 정리 · Python 발행자·구독자 패키지와 토픽 연결
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
