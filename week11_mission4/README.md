@@ -25,7 +25,7 @@ python3 week11_mission4/src/ire_week11_moveit/scripts/pick_demo_202302200.py
 패키지로 실행하려면 같은 환경에서 저장소의 `week11_mission4/`를 별도 작업공간으로 빌드한다.
 
 ```bash
-cd mission4
+cd week11_mission4
 colcon build --base-paths src --packages-select ire_week11_moveit
 source install/setup.bash
 ros2 run ire_week11_moveit pick_demo_202302200
