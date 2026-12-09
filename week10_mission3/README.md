@@ -1,4 +1,4 @@
-# Mission 3 · Nav2 두 지점 자율주행
+# Mission 3 · Nav2 두 지점 순차 주행과 장애물 시험
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md) · [실행 코드](src/ire_week10_nav_demo/ire_week10_nav_demo/go_to_pose_202302200.py)
 
