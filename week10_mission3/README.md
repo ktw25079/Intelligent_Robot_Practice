@@ -68,7 +68,7 @@ flowchart LR
 source /opt/ros/humble/setup.bash
 sudo apt install python3-colcon-common-extensions ros-humble-navigation2 \
   ros-humble-nav2-bringup ros-humble-nav2-simple-commander
-export NAV_DATA="$PWD"  # 현재 위치: 저장소/mission3
+export NAV_DATA="$PWD"  # 저장소의 week10_mission3 디렉터리에서 실행
 mkdir -p ~/nav10_ws/src
 cp -r "$NAV_DATA/src/ire_week10_nav_demo" "$NAV_DATA/src/turtlebot3_manipulation_navigation2" ~/nav10_ws/src/
 cd ~/nav10_ws
