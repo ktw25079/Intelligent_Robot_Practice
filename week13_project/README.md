@@ -1,4 +1,4 @@
-# Project · TurtleBot3 자율 운반 (LLM 명령 → A 파지 → C 놓기)
+# Project · TurtleBot3 자율 운반 · LLM 명령부터 A 파지와 C 놓기까지
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md) · [미션 노드](ire_final_project/ire_final_project/mission.py) · [시연 실행 스크립트](ire_final_project/field_run.bash)
 
