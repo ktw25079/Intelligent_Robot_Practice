@@ -1,4 +1,4 @@
-# week09 실습 정리
+# week09 실습 정리 · 실물 SLAM 지도 작성과 재로딩
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
