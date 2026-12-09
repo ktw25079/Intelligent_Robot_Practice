@@ -1,4 +1,4 @@
-# week06 실습 정리
+# week06 실습 정리 · Gazebo 수동 주행과 센서 관측
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
