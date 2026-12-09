@@ -1,4 +1,4 @@
-# Mission 2 · TurtleBot3 장비 Bringup
+# Mission 2 · TurtleBot3 실물 바퀴·팔 구동
 
 [전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md)
 
