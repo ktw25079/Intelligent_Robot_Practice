@@ -51,7 +51,7 @@ fi
 # Only explicit real operations below this point use the hardware domain.
 export ROS_DOMAIN_ID=4 ROS_LOCALHOST_ONLY=0
 export TURTLEBOT3_MODEL=waffle_pi
-ai_env="$HOME/Desktop/mission4/week12_env.bash"
+ai_env="${IRE_AI_ENV:-$HOME/Desktop/mission4/week12_env.bash}"
 if [[ "$action" == start && "$mode" != bench && "${IRE_SKIP_CHECK:-0}" != 1 ]]; then
   # 12-07 user: at the demo, check what broke real runs before the commands.
   if ! /usr/bin/python3 "$pkg/tools/demo_check.py" --profile "$profile"; then

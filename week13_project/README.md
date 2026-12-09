@@ -31,13 +31,12 @@
 
 ```mermaid
 flowchart LR
-    T[LLM 글 명령 2회] --> P[PREPARE<br/>팔 접기·카메라 확인]
-    P --> NA[NAV_A] --> OA[OBSERVE_A<br/>마커 탐색] --> DA[DOCK_A<br/>마커+LiDAR 정렬] --> PK[PICK<br/>MoveIt·빈손 확인]
-    PK --> R[AMCL 재맞춤] --> NC[NAV_C<br/>경유점·재맞춤] --> OC[OBSERVE_C] --> DC[DOCK_C] --> PL[PLACE<br/>개방 + 2 s] --> D[DONE]
-    PK -. A 실패 .-> NC
+    S["출발<br/>LLM 명령 · 준비"] --> A["A 파지<br/>정렬 · MoveIt 집기"]
+    A --> C["C 이동<br/>위치 재확인 · 주행"]
+    C --> D["C 놓기<br/>도킹 · 개방 · 2초 대기"]
 ```
 
-A 단계 중 하나라도 실패하면 미션은 팔을 접고 C로 가서 남은 동작을 마친다. 단계 이름은 로그의 `phase=` 값과 같다.
+A 단계에서 실패하면 팔을 접고 C로 이동한다. 각 단계의 시작과 종료는 실행 로그의 `phase=` 값으로 확인할 수 있다.
 
 ### 2. 주요 코드
 
@@ -73,13 +72,13 @@ A 단계 중 하나라도 실패하면 미션은 팔을 접고 C로 가서 남�
 
 - Ubuntu 22.04, ROS 2 Humble
 - `~/ire_ws` 작업공간: ROBOTIS `turtlebot3_manipulation`과 `turtlebot3_home_service_challenge`(ArUco 검출기·도구)를 빌드해 둔다.
-- AI 환경: `~/Desktop/week11_mission4/week12_env.bash`가 Python 환경을 활성화하고, 노트북에서 Ollama `llama3.2:3b`가 동작해야 한다. 경로가 다르면 [field_run.bash](ire_final_project/field_run.bash)의 `ai_env`를 바꾼다.
+- AI 환경은 노트북에서 Ollama `llama3.2:3b`와 프로젝트 Python 의존성을 사용한다. 실물 실행기는 기본으로 `~/Desktop/mission4/week12_env.bash`를 읽는다. 다른 PC에서는 시연 창을 열기 전에 `export IRE_AI_ENV="/실제/경로/활성화.bash"`로 준비한 환경 스크립트를 지정한다.
 - Pi: SSH 별칭 `mapping-robot`. 다르면 `IRE_PI_HOST`로 지정한다. Pi 홈에 카메라 보정 파일 `pi_camera_320x240.yaml`을 둔다.
 
-`field_run.bash`는 패키지 옆의 `../docs/project-prep/`에서 프로필을 읽으므로, 이 폴더 구조(`project/ire_final_project`, `project/docs/project-prep`)를 그대로 둔다.
+저장소 루트에서 아래 명령을 실행한다. 이어지는 실물·Gazebo 명령도 같은 패키지 디렉터리에서 실행한다. 실물 프로필은 패키지 옆의 `../docs/project-prep/`에서 읽는다.
 
 ```bash
-cd ~/intelligent_robot_practice/project/ire_final_project
+cd week13_project/ire_final_project
 source /opt/ros/humble/setup.bash
 source ~/ire_ws/install/setup.bash
 colcon build --base-paths . --packages-select ire_final_project --symlink-install
@@ -88,7 +87,7 @@ colcon build --base-paths . --packages-select ire_final_project --symlink-instal
 **실물 시연 (4분할 화면)**
 
 ```bash
-bash ~/intelligent_robot_practice/project/ire_final_project/field_run.bash panes
+bash ./field_run.bash panes
 ```
 
 | 칸 | Enter를 누르면 | 다음으로 넘어가는 조건 |
@@ -103,7 +102,7 @@ bash ~/intelligent_robot_practice/project/ire_final_project/field_run.bash panes
 **Gazebo 연습 (로봇 없이)**
 
 ```bash
-IRE_DEMO_ARENA=field_125840 bash ~/intelligent_robot_practice/project/ire_final_project/sim_demo.bash A --text-route
+IRE_DEMO_ARENA=field_125840 bash ./sim_demo.bash A --text-route
 ```
 
 ROS 도메인 83과 Gazebo 포트 11467을 사용하며, 실물 도메인(4)과 분리된다. 장애물 위치, A·C 상자의 좌우 ±10 cm 이동은 매번 새로 추첨한다.

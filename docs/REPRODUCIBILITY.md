@@ -26,7 +26,7 @@ git clone https://github.com/ktw25079/Intelligent_Robot_Practice.git "$HOME/inte
 | [Mission 4](../week11_mission4/README.md#과정) | Pi에서 실물 브링업, PC에서 Python 직접 실행 또는 `week11_mission4/` 패키지 빌드 | domain 4, localhost 0 | 베이스 고정, OpenMANIPULATOR-X와 교시 위치의 상자 |
 | [week12](../week12/README.md) | PC의 Python 3.10 conda 환경 `ire_ai`에서 강의 노드 또는 `week12/cup_mask.py` 실행 | 실시간 Pi 영상은 domain 4, localhost 0. 저장한 컵 프레임은 ROS 연결 없이 재현 | 실시간은 Pi 카메라 + PC, 저장 영상은 PC와 모델 가중치 |
 | [이동형 부록](../week11_mission4/mobile_pick_place/README.md) | Pi에서 독립 Python 실행, Mission 2 드라이버 overlay·NumPy 필요 | domain 4, localhost 0, wall time | 실물 로봇 / 기록 지도·교시 자세 |
-| [기말 프로젝트](../week13_project/README.md#과정) | `project/ire_final_project`에서 패키지 단독 빌드, `~/ire_ws`(ROBOTIS)와 AI 환경 필요 | 실물 domain 4, localhost 0 / Gazebo 연습 domain 83 | PC + Pi + OpenCR, Pi 카메라 / Gazebo |
+| [기말 프로젝트](../week13_project/README.md#과정) | `week13_project/ire_final_project`에서 패키지 단독 빌드, `~/ire_ws`(ROBOTIS)와 AI 환경 필요 | 실물 domain 4, localhost 0 / Gazebo 연습 domain 83 | PC + Pi + OpenCR, Pi 카메라 / Gazebo |
 
 `ROS_DOMAIN_ID`는 실습 장비의 실제 그룹과 맞춘다. 다른 도메인으로 실행한 ros2 daemon의 결과가 남아 있으면 올바른 환경을 source한 뒤 `ros2 daemon stop`으로 재탐색한다. 다른 실습의 overlay를 한 터미널에 계속 겹쳐 source하지 않고 새 터미널에서 시작한다.
 
