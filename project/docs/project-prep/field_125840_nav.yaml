@@ -1,0 +1,8 @@
+# 12:58:40 실물 PGM을 Nav2로 읽는다. 회색 205의 점유확률은 50/255이므로 미관측에 속한다.
+image: ../../ire_final_project/maps/field_125840/map.pgm
+mode: trinary
+resolution: 0.05
+origin: [-1.11, -2.58, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.19

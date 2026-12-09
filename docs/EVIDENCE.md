@@ -22,6 +22,7 @@
 | Mission 4 | [정지형 시연 영상](../mission4/results/mission4_202302200.mp4?raw=true) · [실행 로그](../mission4/results/run.log) | 한 번 실행해 6단계 완료. 영상에서 A 파지, 무낙하 이송, B 직립 배치와 후퇴 확인 | 약 160초는 첫 개방부터 브링업 복귀까지의 로그 경과 시간이다. 물체의 실제 상승 높이는 측정하지 않았다. |
 | week12 | [카메라 원본](../week12/results/cup-input.png) · [7장 검출값](../week12/results/cup-detections.json) · [분할 화면](../week12/screenshots/cup-detection-mask.png) · [음성 전사](../week12/screenshots/whisper.png) · [ROS 명령](../week12/screenshots/llama.png) | YOLOv8s(임계값 0.3)가 7장 모두에서 컵을 검출했다. 첫 장의 SAM 2 마스크는 14,496픽셀이었다. | 한 장에서 병도 중복 검출됐다. 비교 설정은 모델과 임계값이 함께 달랐다. 음성 전사와 텍스트 명령 발행은 각각 실행했다. |
 | 이동형 부록 | [run11 로그](../mission4/mobile_pick_place/results/continuous_run_11.log)·[요약](../mission4/mobile_pick_place/results/continuous_run_11_result.json), [시연 영상](../mission4/mobile_pick_place/README.md#실물-시연), [14개 시험](../mission4/mobile_pick_place/tests/) | 영상의 직립 배치·후퇴, 6단계 완료, B 추정 오차 0.04126m, odom 후퇴 0.09864m | 제어기 오류 후 조건부 수용 구간 포함. 영상·로그 프레임 동기화, 반복 성공률·외부 실측 오차 미검증 |
+| 기말 프로젝트 | [12-09 영상](../project/results/videos/run_20261209.mp4?raw=true)·[로그](../project/results/logs/run_20261209_1205.log), [12-07 영상](../project/results/videos/run_20261207.mp4?raw=true)·[로그](../project/results/logs/run_20261207_1213.log), [최종 점검 로그](../project/results/logs/run_20261209_1330.log), [단계별 시간](../project/results/mission_timing.json) | 세 실행에서 LLM 명령 2회 → A 파지 → C 놓기 완료, Place 후 2초까지 117.01·125.42·124.55 s | 시간은 미션 노드의 ROS 시각. 12-09 7회 중 4회 완주(실패 원인과 보완은 README). 영상·로그 프레임 동기화와 반복 성공률은 미측정 |
 
 ## 자동 검사
 

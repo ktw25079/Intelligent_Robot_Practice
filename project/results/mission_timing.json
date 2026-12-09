@@ -1,0 +1,68 @@
+{
+  "note": "시간은 미션 노드 로그의 ROS 시각. phase_seconds는 해당 단계에 들어간 시각부터 다음 단계까지의 길이다. 영상과 로그는 프레임 단위로 동기화하지 않았다.",
+  "runs": [
+    {
+      "run": "2026-12-07 12:13",
+      "log": "logs/run_20261207_1213.log",
+      "video": "videos/run_20261207.mp4",
+      "scenario": "A (LLM 글 명령 2회 → A 파지 → C 놓기)",
+      "result": "success",
+      "place_plus_2s_from_navigation_start_s": 125.42,
+      "complete_including_withdrawal_s": 129.84,
+      "phase_seconds": {
+        "PREPARE": 2.9,
+        "NAV_A": 13.5,
+        "OBSERVE_A": 14.0,
+        "DOCK_A": 6.7,
+        "PICK": 16.4,
+        "NAV_C": 40.6,
+        "OBSERVE_C": 13.3,
+        "DOCK_C": 11.0,
+        "PLACE": 7.9,
+        "RELEASED": 6.5
+      }
+    },
+    {
+      "run": "2026-12-09 12:05",
+      "log": "logs/run_20261209_1205.log",
+      "video": "videos/run_20261209.mp4",
+      "scenario": "A (LLM 글 명령 2회 → A 파지 → C 놓기)",
+      "result": "success",
+      "place_plus_2s_from_navigation_start_s": 117.01,
+      "complete_including_withdrawal_s": 121.23,
+      "phase_seconds": {
+        "PREPARE": 6.0,
+        "NAV_A": 13.8,
+        "OBSERVE_A": 17.4,
+        "DOCK_A": 9.2,
+        "PICK": 23.4,
+        "NAV_C": 14.3,
+        "OBSERVE_C": 21.2,
+        "DOCK_C": 10.9,
+        "PLACE": 4.9,
+        "RELEASED": 6.2
+      }
+    },
+    {
+      "run": "2026-12-09 13:30",
+      "log": "logs/run_20261209_1330.log",
+      "video": null,
+      "scenario": "A (LLM 글 명령 2회 → A 파지 → C 놓기)",
+      "result": "success",
+      "place_plus_2s_from_navigation_start_s": 124.55,
+      "complete_including_withdrawal_s": 131.91,
+      "phase_seconds": {
+        "PREPARE": 4.0,
+        "NAV_A": 13.8,
+        "OBSERVE_A": 18.4,
+        "DOCK_A": 10.9,
+        "PICK": 28.3,
+        "NAV_C": 22.4,
+        "OBSERVE_C": 13.2,
+        "DOCK_C": 10.4,
+        "PLACE": 5.2,
+        "RELEASED": 9.4
+      }
+    }
+  ]
+}

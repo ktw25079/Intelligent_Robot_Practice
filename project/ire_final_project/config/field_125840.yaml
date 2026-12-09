@@ -1,0 +1,64 @@
+# Gazebo reconstruction of the 12:58:40 saved map. Dimensions below are
+# nominal fits of the MYBOX photos, not field measurements for the real robot.
+extends: field_125840_layout
+sim_map: field_125840/nav.yaml
+allow_unknown: false
+family: DICT_4X4_50
+marker_size: 0.025
+# The Gazebo pads reduce the collision-mesh aperture to about 0.037 + 2*q.
+gripper_open_joint: {bottle: 0.019, cup: 0.019}
+gripper_open_tolerance: {cup: 0.0001}
+gripper_close_joint: {default: 0.0005, bottle: 0.009, cup: 0.0145}
+stations:
+  A: {id: 0, offset: [0.021, 0.0, 0.114], shelf_to_marker: -0.115}
+  B:
+    # At this height the LiDAR intersects the lower body of both pictured items.
+    # Radius at the laser plane differs from the cup's maximum rim radius.
+    scan_target_radius: {bottle: 0.031, cup: 0.031}
+    fit_scan_lateral: [cup]  # use both visible shoulders of the cup in stationary close scans
+    # At this low stand, the fitted LiDAR line follows the long inner wall at
+    # x=-0.510 m (two short PGM rows protrude 5 cm). Box-centre x≈-0.390 m.
+    # This is the distance from the observed SDF wall plane, not the box back.
+    shelf_to_object: -0.120
+    support_front: 0.055
+    surface_height: 0.115
+    center_to_front: {bottle: 0.031, cup: 0.042}
+    # The tapered paper cup fits between the open pads below its broad upper half.
+    grasp_z_offsets: {bottle: -0.008, cup: -0.033}
+    # Descending from stow just 25 mm in front hit the wide rim before closing.
+    # Stage the open fingers clear of the 42 mm rim and 23 mm projecting tips.
+    # The second waypoint keeps the wrist above the base lidar until the
+    # tool is extended far enough to enter the narrow part of the cup.
+    front_gap_by_target: {cup: 0.080}
+    front_gap_window_by_target: {cup: [0.075, 0.098]}
+    entry_waypoints: {cup: [[0.065, 0.015], [0.065, 0.020]]}
+    approach_waypoints: {cup: [[0.028, 0.015], [0.028, 0.018]]}
+  C:
+    # The 84 mm cup rim exceeds the 75 mm open pad gap. After the scored
+    # release, withdraw level past the cup wall before raising the empty arm.
+    level_withdrawal: {cup: 0.085}
+    id: 1
+    offset: [0.055, 0.0, 0.114]
+    marker_to_surface: 0.019
+    shelf_to_marker: -0.115
+    place_depth_by_target: {bottle: 0.055, cup: 0.055}
+classroom:
+  # Six visible cardboard edges in IMG_7159 give 0.346–0.363 m.
+  wall_height: 0.35
+  a_training_only: true
+  supports:
+    # The 23.5 cm box plus 20 cm of total lateral travel fits C's ~45–48 cm
+    # taped floor band (IMG_7167). Training A assumes the same floor range.
+    A: {width: 0.235, depth: 0.115, height: 0.115, marker_z: 0.096, box_shift_limit: 0.10}
+    B: {width: 0.235, depth: 0.115, height: 0.115, color: '0.50 0.33 0.75 1'}
+    C: {width: 0.235, depth: 0.115, height: 0.115, marker_z: 0.096, color: '0.92 0.62 0.74 1', box_shift_limit: 0.10}
+  b_object_depth: 0.055
+  # White pedestal/stem in IMG_7156, also seen as floor posts in IMG_7159.
+  # Its use as an A training payload is an assumption. A had no table today.
+  pillar: {height: 0.180, stem_width: 0.040, base_width: 0.084, base_depth: 0.040,
+           base_height: 0.036, mass: 0.050}
+  # Approximate filled-bottle and paper-cup masses used by the physics model.
+  # The bottle body, neck and cup taper each have their own collision geometry.
+  payloads:
+    bottle: {height: 0.205, radius: 0.031, cap_radius: 0.0155, mass: 0.32}
+    cup: {height: 0.126, radius: 0.042, base_radius: 0.0295, mass: 0.012}

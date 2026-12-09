@@ -1,0 +1,49 @@
+# Lecture 13 pp. 6, 8, 11, 13. Metres in the practice world, Start=(0,0), east=+x.
+simulation: true
+camera_info: /pi_camera/camera_info
+family: DICT_5X5_250
+marker_size: 0.025
+front_x: 0.076
+front_gap: 0.078       # docking target; the lecture's approach limit is 10 cm
+front_stop: 0.060      # raw LiDAR return that halts the base; noisy minima read about 2 cm short
+front_gap_window: [0.060, 0.090]  # accepted marker / object gap after the stationary remeasure
+rear_x: -0.197
+# The classroom robot runs camera_ros at 320x240 with iCIR's calibration
+# (ire_week08_vision/config/pi_camera_320x240.yaml, fx 641 px => 28 deg wide).
+sim_camera: {width: 320, height: 240, horizontal_fov: 0.4892}
+marker_search: [0.0, 0.35, -0.35, 0.65, -0.65, 0.0]  # yaw offsets (rad) from the arrival heading
+camera_yaw: 0.0  # measured mounting yaw of a real camera (left positive); the simulated camera has none
+gripper_close_joint: {default: -0.0057, cup: 0.0007}  # 40 mm cup; contact both pads without crushing the model
+gripper_open_joint: {cup: 0.0185, bottle: 0.0185}
+rooms:  # nominal viewing positions, independent of the randomized target
+  A: [3.11, 0.09, -1.5707963]
+  B: [1.10, -1.27, 3.1415927]  # camera about 1.1 m from both candidates in a 28 deg view
+  C: [3.11, -1.37, 1.5707963]
+stations:
+  A: {id: 0, offset: [0.026, 0.0, 0.135], shelf_to_marker: -0.001, use_shelf_normal: true}
+  # B docking stops near_standoff short of the dock, remeasures the face at close range, then docks and remeasures.
+  B: {view_point: [-0.09, -1.27], shelf_to_object: 0.022, front_gap: 0.075, near_standoff: 0.10, grasp_z_offset: 0.003, grasp_z_offsets: {bottle: -0.006, cup: -0.004}, surface_height: 0.20, center_to_front: {bottle: 0.016, cup: 0.020}}
+  C:
+    id: 1
+    offset: [0.050, 0.0, 0.138]
+    shelf_to_marker: -0.001
+    marker_to_surface: 0.106
+    use_shelf_normal: true
+    place_depth_by_target: {cup: 0.038, bottle: 0.038}  # keep the thick part of the open fingers outside the edge
+    release_clearance: {cup: 0.001}  # set the cup down before the fingers open
+classroom:  # simulator-only geometry, not used by the mission node
+  # [centre x, centre y, length along x, length along y]; no measured arena dimensions supplied
+  walls:
+    north: [1.85, 0.64, 4.44, 0.10]
+    south: [1.85, -1.90, 4.44, 0.10]
+    west: [-0.32, -0.63, 0.10, 2.44]
+    east: [4.02, -0.63, 0.10, 2.44]
+    divider_west: [0.505, -0.64, 1.55, 0.10]
+    divider_east: [3.20, -0.64, 1.54, 0.10]
+  # [front centre x, front centre y, direction into shelf in radians]
+  shelves:
+    A: [3.11, -0.39, -1.5707963]
+    B: [-0.07, -1.27, 3.1415927]
+    C: [3.11, -0.89, 1.5707963]
+  # Orange candidate sites in the p. 8 diagram, [x, y, yaw].
+  obstacles: [[1.46, 0.30, -0.45], [1.05, -0.41, 0.70], [1.98, -1.63, 0.70]]

@@ -1,0 +1,23 @@
+# Gazebo only. Coordinates in metres and radians in the 12:58:40 map frame.
+# Positions were measured on the 12:58:40 field map and photos (not published).
+extends: classroom
+start: [0.09, -0.06, 0.0]  # centre of the Start label; initial heading is a simulation choice
+rooms:
+  A: [2.565, -0.020, -1.609]
+  B: [0.805, -1.290,  3.070]
+  C: [2.520, -1.365,  1.532]
+stations:
+  B: {view_point: [-0.392, -1.206]}
+  # Box faces (map yaw pointing into the box, = classroom.shelves yaw). The boxes slide along their
+  # tape but do not turn; a tag direction more than marker_normal_limit off is replaced (mission.py).
+  A: {face_yaw: -1.609}
+  C: {face_yaw: 1.532}
+classroom:
+  measured_grid: true
+  # The wall cells already exist in the map. These are front faces of fixtures.
+  shelves:
+    A: [2.545, -0.555, -1.609]  # optional simulated pick stand; the photographed site has no A table
+    B: [-0.335, -1.210, 3.070]  # purple box, west wall
+    C: [2.535, -1.005, 1.532]   # pink box, lower side of east divider
+  # Approximate floor positions and foot yaws from IMG_7159. A launch samples two.
+  obstacles: [[1.56, 0.27, -0.73], [0.84, -0.32, 0.95], [1.66, -1.45, 0.65]]

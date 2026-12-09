@@ -1,0 +1,147 @@
+# Project · TurtleBot3 자율 운반 (LLM 명령 → A 파지 → C 놓기)
+
+[전체 실습](../README.md) · [재현 환경](../docs/REPRODUCIBILITY.md) · [검증 근거](../docs/EVIDENCE.md) · [미션 노드](ire_final_project/ire_final_project/mission.py) · [시연 실행 스크립트](ire_final_project/field_run.bash)
+
+## 목표
+
+- 13강 기말 프로젝트의 시나리오 A를 실물 TurtleBot3 Manipulation(OpenMANIPULATOR-X)으로 수행한다. 순서는 다음과 같다.
+  1. 출발 전에 한국어 글 명령 두 개(“A 지점으로 가”, “C 지점으로 가”)를 로컬 LLM으로 해석한다.
+  2. Start에서 A로 자율주행하고, ArUco 마커로 물체를 찾아 MoveIt으로 집는다.
+  3. C로 이동해 마커 앞에 정렬하고 물체를 세워 놓는다.
+- 가산점 조건 세 가지를 한 번의 시도에서 모두 노린다.
+  - 인식한 목표로 MoveIt Pick·Place를 한다.
+  - LLM 글 명령을 두 번 받는다.
+  - Place 후 2초까지 2분 50초 안에 끝낸다.
+- 시연 당일에는 명령 몇 개만으로 로봇을 띄우고 출발 전 상태를 점검한다. 실패하기 쉬운 상태(전원·컨트롤러·수신율)는 출발 전에 걸러 낸다.
+
+## 과정
+
+### 1. 구성
+
+| 역할 | 사용한 것 | 이 프로젝트에서 작성한 부분 |
+| --- | --- | --- |
+| 지도·위치 | 직접 SLAM한 12:58:40 경기장 지도, AMCL | 정지 LiDAR 스캔을 지도 벽에 맞춰 AMCL을 다시 맞추는 `relocalize()` (A 출발 전, C 경유점) |
+| 주행 | Nav2 (RPP 컨트롤러) | 방별 도착 좌표·경유점, 도착 재확인, C 실패 시 재시도, costmap 팽창 조정 |
+| 인식 | ROBOTIS ArUco 검출기 (DICT_4X4_50, 25/50 mm), LDS-01 LiDAR | 마커 TF + LiDAR 면으로 정면 도킹, A 받침 발(foot)의 LiDAR 기울기로 직각 맞춤 |
+| 조작 | MoveIt (계획) + 팔·그리퍼 컨트롤러 (실행) | 매 시도 관측값으로 파지·놓기 자세 계산, 빈손 감지와 재시도 |
+| 명령 | Ollama `llama3.2:3b` | 글 → JSON 명령 변환과 단계별 검증 ([ai/command.py](ire_final_project/ai/command.py)) |
+| 시연 화면 | tmux 4분할 | 브링업·카메라·스택·시작 칸, 출발 전 점검, 컨트롤러 복구 |
+
+코스 B(SAM 2 클릭으로 물병·컵 선택)도 같은 노드로 구현했다. 12-06에 실물 B를 두 번 완주했지만 최종 시연은 A로 정했다.
+
+```mermaid
+flowchart LR
+    T[LLM 글 명령 2회] --> P[PREPARE<br/>팔 접기·카메라 확인]
+    P --> NA[NAV_A] --> OA[OBSERVE_A<br/>마커 탐색] --> DA[DOCK_A<br/>마커+LiDAR 정렬] --> PK[PICK<br/>MoveIt·빈손 확인]
+    PK --> R[AMCL 재맞춤] --> NC[NAV_C<br/>경유점·재맞춤] --> OC[OBSERVE_C] --> DC[DOCK_C] --> PL[PLACE<br/>개방 + 2 s] --> D[DONE]
+    PK -. A 실패 .-> NC
+```
+
+A 단계 중 하나라도 실패하면 미션은 팔을 접고 C로 가서 남은 동작을 마친다. 단계 이름은 로그의 `phase=` 값과 같다.
+
+### 2. 주요 코드
+
+| 파일 | 내용 |
+| --- | --- |
+| [mission.py](ire_final_project/ire_final_project/mission.py) | 상태 기계, Nav2·MoveIt·그리퍼 호출, 마커·LiDAR 도킹, AMCL 재맞춤, A 직각 맞춤(`square_to_a_foot`) |
+| [geometry.py](ire_final_project/ire_final_project/geometry.py) · [tracker.py](ire_final_project/ire_final_project/tracker.py) | 마커 자세·법선 계산, 관측 유지 |
+| [project.launch.py](ire_final_project/launch/project.launch.py) | 지도·Nav2(RPP)·MoveIt·RViz 실행, 프로필의 costmap 값 적용 |
+| [field_team_125840_candidate.yaml](docs/project-prep/field_team_125840_candidate.yaml) | 실물 경기장 프로필: 방 좌표, 경유점, 팽창 반경 0.20 m, 마커 크기, 그리퍼 값 ([기본 실측값](docs/project-prep/field_team_measured.yaml)을 이어받음) |
+| [demo_check.py](ire_final_project/tools/demo_check.py) | 출발 전 점검: Pi 저전압, 컨트롤러 5개, 토픽 수신율, LiDAR 흔들림, Nav2, Ollama |
+| [demo/](ire_final_project/demo/) | 4분할 화면, Pi 브링업·카메라 SSH, 꺼진 컨트롤러만 다시 켜는 [fix_controllers.sh](ire_final_project/demo/fix_controllers.sh), 선택형 [카메라 창](ire_final_project/demo/camera_view.py) |
+| [sim_demo.bash](ire_final_project/sim_demo.bash) · [sim/](ire_final_project/sim/) | 같은 지도로 만든 Gazebo 연습장, 물체 위치 추첨과 결과 판정 |
+
+### 3. 실물에서 고친 문제
+
+| 증상 | 원인 | 처리 |
+| --- | --- | --- |
+| 브링업이 중간에 죽고 LiDAR가 느리게 돈다 | Pi 5 V 저전압 (`throttled` 0x1/0x4) | 전원 연결을 바꾸고, 점검에서 5회 중 과반이 저전압이면 FAIL |
+| 일부 컨트롤러가 꺼진 채 남는다 | 느린 Pi·Wi-Fi에서 spawner가 시간 초과로 종료 | `field_run.bash fix`: 꺼진 것만 load → configure → activate |
+| 노트북 카메라 창을 켜면 C 주행이 120 s 시간 초과 | 구독자마다 Pi가 영상을 한 번 더 보내 joint/odom이 2.5 → 1.0 Hz로 떨어짐 | 카메라 창은 `IRE_VIEW=1`일 때만 켬 |
+| Start→A에서 0.3 ms 만에 “도착” | Nav2가 출발 직후 성공을 돌려줌 (원인 미확인) | 성공 후 지도 위치가 목표에서 0.45 m 넘게 떨어져 있으면 다시 보냄 |
+| 칸막이 틈에서 C로 가며 제자리 회전 반복 | costmap 팽창 영역이 통로를 거의 막음 | 팽창 반경 0.20 m, cost scaling 6.0 |
+| C 주행 시간 초과·중단 | AMCL 오차 누적 | 정지 → 정지 스캔으로 AMCL 재맞춤 → 경유점 없이 한 번 더 |
+| A에서 몸체가 기울어 한쪽 집게가 물체에 걸릴 뻔함 | 마커 법선만으로는 몇 도 오차가 남음 | LiDAR로 받침 발의 앞면 기울기를 구해 2–8.6°이면 제자리에서 돌려 맞춤 |
+| 집은 줄 알았는데 빈손 | LiDAR 노이즈로 파지점이 어긋남 | 집게 관절값으로 빈손을 감지하고 다시 시도 |
+
+<details>
+<summary>설치·빌드·실행 방법</summary>
+
+### 4. 빌드와 실행
+
+**사전 조건**
+
+- Ubuntu 22.04, ROS 2 Humble
+- `~/ire_ws` 작업공간: ROBOTIS `turtlebot3_manipulation`과 `turtlebot3_home_service_challenge`(ArUco 검출기·도구)를 빌드해 둔다.
+- AI 환경: `~/Desktop/mission4/week12_env.bash`가 Python 환경을 활성화하고, 노트북에서 Ollama `llama3.2:3b`가 동작해야 한다. 경로가 다르면 [field_run.bash](ire_final_project/field_run.bash)의 `ai_env`를 바꾼다.
+- Pi: SSH 별칭 `mapping-robot`. 다르면 `IRE_PI_HOST`로 지정한다. Pi 홈에 카메라 보정 파일 `pi_camera_320x240.yaml`을 둔다.
+
+`field_run.bash`는 패키지 옆의 `../docs/project-prep/`에서 프로필을 읽으므로, 이 폴더 구조(`project/ire_final_project`, `project/docs/project-prep`)를 그대로 둔다.
+
+```bash
+cd ~/intelligent_robot_practice/project/ire_final_project
+source /opt/ros/humble/setup.bash
+source ~/ire_ws/install/setup.bash
+colcon build --base-paths . --packages-select ire_final_project --symlink-install
+```
+
+**실물 시연 (4분할 화면)**
+
+```bash
+bash ~/intelligent_robot_practice/project/ire_final_project/field_run.bash panes
+```
+
+| 칸 | Enter를 누르면 | 다음으로 넘어가는 조건 |
+| --- | --- | --- |
+| ① PI BRINGUP | Pi에 SSH 접속 → preflight → 브링업 | 팔이 접히고 컨트롤러 5개 active |
+| ② PI CAMERA | 카메라 15 fps (노트북 창은 기본으로 끔) | 영상 수신 |
+| ③ NAV2·MOVEIT·RVIZ | 스택과 RViz | RViz **2D Pose Estimate**로 Start 자세 지정 |
+| ④ START | 출발 전 점검 → `A 지점으로 가` → `C 지점으로 가` → 출발 | 빨간 `[FAIL]`이 없으면 진행 (노란 `[주의]`는 진행 가능) |
+
+점검에 `[FAIL] 컨트롤러`가 나오면 ④에서 `bash field_run.bash fix`를 실행한다. 화면을 완전히 끄려면 `tmux -L ire_demo kill-server`를 실행한다(브링업을 끌 때는 팔을 받친다).
+
+**Gazebo 연습 (로봇 없이)**
+
+```bash
+IRE_DEMO_ARENA=field_125840 bash ~/intelligent_robot_practice/project/ire_final_project/sim_demo.bash A --text-route
+```
+
+ROS 도메인 83과 Gazebo 포트 11467을 사용하며, 실물 도메인(4)과 분리된다. 장애물 위치, A·C 상자의 좌우 ±10 cm 이동은 매번 새로 추첨한다.
+
+</details>
+
+## 결과
+
+### 촬영한 두 주행
+
+| 2026-12-09 12:05 · 117.01 s | 2026-12-07 12:13 · 125.42 s |
+| :---: | :---: |
+| [<img src="screenshots/sequence-20261209.jpg" width="420" alt="12-09 주행: 출발, A 파지, 운반, C 놓기">](results/videos/run_20261209.mp4?raw=true) | [<img src="screenshots/sequence-20261207.jpg" width="420" alt="12-07 주행: A 파지에서 C 놓기까지">](results/videos/run_20261207.mp4?raw=true) |
+| [MP4 받기 (720×1280, 2:01)](results/videos/run_20261209.mp4?raw=true) · [로그](results/logs/run_20261209_1205.log) | [MP4 받기 (720×1280, 2:12)](results/videos/run_20261207.mp4?raw=true) · [로그](results/logs/run_20261207_1213.log) |
+
+원본 MOV(1080p HEVC)는 [GitHub Release `project-final`](https://github.com/ktw25079/Intelligent_Robot_Practice/releases/tag/project-final)에 올렸다.
+
+| A 마커 앞 파지 | 운반 | C 놓기 |
+| :---: | :---: | :---: |
+| <img src="screenshots/a-grasp.jpg" width="220" alt="A 받침의 물체를 집는 그리퍼"> | <img src="screenshots/carry.jpg" width="220" alt="물체를 들고 C로 가는 로봇"> | <img src="screenshots/c-place.jpg" width="220" alt="C 상자 위에 세운 물체"> |
+
+### 시간 (미션 노드 로그)
+
+| 실행 | Place + 2 s | 후퇴 포함 완료 | Start→A | A 탐색·도킹·파지 | A→C 주행 | C 탐색·도킹·놓기 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [12-07 12:13 (영상)](results/logs/run_20261207_1213.log) | 125.42 s | 129.84 s | 13.5 s | 37.1 s | 40.6 s | 32.2 s |
+| [12-09 12:05 (영상)](results/logs/run_20261209_1205.log) | 117.01 s | 121.23 s | 13.8 s | 50.0 s | 14.3 s | 37.0 s |
+| [12-09 13:30 (최종 점검)](results/logs/run_20261209_1330.log) | 124.55 s | 131.91 s | 13.8 s | 57.6 s | 22.4 s | 28.8 s |
+
+Place + 2 s는 미션 노드가 기록한 주행 시작부터 그리퍼 개방 후 2초까지의 시간이다. 세 실행 모두 제한 시간 2분 50초(170 s) 안에 들었다. 단계별 값은 [mission_timing.json](results/mission_timing.json)에 있다. 최종 실행에서는 A 직각 맞춤이 −7.2° 돌았고, 파지 후 그리퍼 관절값(0.0009)이 빈손 기준보다 커서 물체를 쥔 것으로 판정했다.
+
+### 해석 범위
+
+- 12-09에는 7번 실행해 4번 완주했다. 실패 3번의 원인은 다음과 같고, 각각 위 표의 처리를 넣은 뒤 다시 실행했다.
+  - Nav2의 가짜 도착으로 A를 건너뜀.
+  - 카메라 창 때문에 C 주행이 시간 초과.
+  - 빈손으로 C까지 감.
+- 반복 성공률을 따로 측정하지는 않았다.
+- 영상과 로그는 프레임 단위로 동기화하지 않았다. 물체가 C에서 2초 동안 서 있었는지는 영상으로 판정한다.
+- 시연 때는 A 물체를 마커보다 약간 오른쪽에 두는 것이 안전하다. 최종 실행에서도 왼쪽 집게의 여유가 작았다.
+- Gazebo 연습장은 실물 지도의 벽과 사진으로 추정한 상자 치수로 만들었다. 질량·마찰은 실물과 다르다.

@@ -1,0 +1,20 @@
+# Simulator variant of classroom.yaml after the TA's Lecture 13 p. 18 frame
+# ("bottle wall 1.26m obj 1.20m"): the LiDAR sees a wall 6 cm behind the B
+# objects instead of a shelf face in front of them. Here the objects stand on
+# a 0.20 m shelf top held by two thin legs against the wall, so the 0.13 m
+# LiDAR plane passes under the top. The robot's front clearance check cannot
+# see the shelf.
+# (A solid box below the LiDAR plane would hold the small simulated objects
+# too low for the horizontal gripper: its wrist would meet the base.)
+extends: classroom
+sim_map: classroom_wall.yaml  # classroom map with the B stand face replaced by the wall
+rooms:
+  B: [1.00, -1.27, 3.1415927]  # camera about 1.25 m from the object row
+stations:
+  # The wall is 6 cm behind the object centres: a negative depth.
+  B: {view_point: [-0.21, -1.27], shelf_to_object: -0.06}
+classroom:
+  shelves:
+    B: [-0.15, -1.27, 3.1415927]  # front of the 0.12 m deep shelf top against the west wall
+  b_stand: {depth: 0.12, height: 0.20, open: true}
+  b_object_depth: 0.06  # object centres behind the front edge

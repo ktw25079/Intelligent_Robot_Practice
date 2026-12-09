@@ -1,0 +1,48 @@
+[INFO] [1796613221.634597197] [final_mission]: phase=PREPARE
+[INFO] [1796613224.503026989] [final_mission]: MoveIt executed carry/home
+[INFO] [1796613224.503296187] [final_mission]: Start front camera: A marker outside view, continuing to A viewing pose
+[INFO] [1796613224.503439300] [final_mission]: phase=NAV_A
+[INFO] [1796613237.976691383] [final_mission]: phase=OBSERVE_A
+[INFO] [1796613245.625743016] [final_mission]: A view turned to the mapped tag (turn -2.400, residual -0.082 rad)
+[INFO] [1796613250.751812419] [final_mission]: A marker seen mid-turn: turned back +0.106 rad (residual -0.016)
+[INFO] [1796613251.939671360] [final_mission]: A marker side 25 mm chosen (LiDAR beams on the face [12, 0])
+[INFO] [1796613251.940228494] [final_mission]: A observation in odom=[ 2.0071 -1.7075  0.1367] inward=[-0.637 -0.771]
+[INFO] [1796613251.940441711] [final_mission]: phase=DOCK_A
+[INFO] [1796613258.266082053] [final_mission]: docked: target in base=[0.1526 0.0068 0.1367], front gap=0.083 m
+[INFO] [1796613258.659203916] [final_mission]: A after braking: estimated front-centre distance=0.0798 m, forward gap=0.0794 m, lateral=+0.0083 m
+[INFO] [1796613258.659391720] [final_mission]: phase=PICK
+[INFO] [1796613258.659732233] [final_mission]: A perceived end_effector_link target [0.1704 0.0082 0.2507] in base_footprint
+[INFO] [1796613259.622971699] [final_mission]: A pedestal foot docked from LiDAR (23 returns, 7.5 cm wide, beam spread 0.0 cm): grasp +0.0 cm sideways, +2.4 cm deeper than the tag -> [0.194  0.0085 0.2507]
+[INFO] [1796613259.624354537] [final_mission]: open-gripper waypoint 4.5 cm back, 0.0 cm above target
+[INFO] [1796613260.489270004] [final_mission]: gripper controller executed gripper open (0.0190)
+[INFO] [1796613262.994705920] [final_mission]: MoveIt executed pre-grasp
+[INFO] [1796613264.138371550] [final_mission]: A pedestal foot at pre-grasp from LiDAR (23 returns, 7.6 cm wide, beam spread 0.0 cm): grasp +0.1 cm sideways, +2.4 cm deeper than the tag -> [0.194  0.0088 0.2507]
+[INFO] [1796613264.138561585] [final_mission]: A insert check at pre-grasp: foot where expected (+0.0, -0.0 cm)
+[INFO] [1796613265.715024876] [final_mission]: MoveIt executed perceived pick
+[INFO] [1796613266.726491980] [final_mission]: gripper controller executed pre-close (0.0020)
+[INFO] [1796613266.986155869] [final_mission]: gripper controller executed gripper close (-0.0020)
+[INFO] [1796613267.445916382] [final_mission]: A grasp holds the object (jaw 0.00085 m)
+[INFO] [1796613268.976917989] [final_mission]: MoveIt executed lift
+[INFO] [1796613270.952189053] [final_mission]: MoveIt executed carry above base
+[INFO] [1796613275.048433824] [final_mission]: phase=NAV_C
+[INFO] [1796613275.048669841] [final_mission]: Nav2 C through [(1.55, -0.28), (1.52, -0.85)]
+[INFO] [1796613315.670600643] [final_mission]: phase=OBSERVE_C
+[INFO] [1796613322.155415490] [final_mission]: C view turned to the mapped tag (turn +1.696, residual 0.076 rad)
+[INFO] [1796613327.851049311] [final_mission]: C marker seen mid-turn: turned back +0.147 rad (residual -0.019)
+[INFO] [1796613328.986745049] [final_mission]: C marker side 25 mm chosen (LiDAR beams on the face [17, 0])
+[INFO] [1796613328.987143751] [final_mission]: C observation in odom=[ 1.9183 -2.0004  0.1445] inward=[0.699 0.715]
+[INFO] [1796613328.987281295] [final_mission]: phase=DOCK_C
+[INFO] [1796613339.629958391] [final_mission]: docked: target in base=[0.1535 0.0092 0.1326], front gap=0.083 m
+[INFO] [1796613339.989354367] [final_mission]: C after braking: estimated front-centre distance=0.0800 m, forward gap=0.0794 m, lateral=+0.0093 m
+[INFO] [1796613339.989534253] [final_mission]: phase=PLACE
+[INFO] [1796613339.989870696] [final_mission]: C perceived end_effector_link target [0.2044 0.0104 0.2466] in base_footprint
+[INFO] [1796613339.990979714] [final_mission]: open-gripper waypoint 4.5 cm back, 0.0 cm above target
+[INFO] [1796613342.018963231] [final_mission]: MoveIt executed above place
+[INFO] [1796613343.768655790] [final_mission]: MoveIt executed perceived place
+[INFO] [1796613347.876564012] [final_mission]: gripper controller executed gripper open (0.0190)
+[INFO] [1796613347.877199171] [final_mission]: phase=RELEASED
+[INFO] [1796613349.920252513] [final_mission]: Place + 2 s: ROS=125.42s wall=125.42s from navigation start, 128.29s since start command accepted
+[INFO] [1796613351.836543585] [final_mission]: MoveIt executed withdraw from place
+[INFO] [1796613354.346477842] [final_mission]: MoveIt executed carry/home
+[INFO] [1796613354.346727531] [final_mission]: complete incl. withdrawal: ROS=129.84s wall=129.84s
+[INFO] [1796613354.346869400] [final_mission]: phase=DONE
