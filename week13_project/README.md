@@ -73,7 +73,9 @@ A 단계에서 실패하면 팔을 접고 C로 이동한다. 각 단계의 시�
 - Ubuntu 22.04, ROS 2 Humble
 - `~/ire_ws` 작업공간: ROBOTIS `turtlebot3_manipulation`과 `turtlebot3_home_service_challenge`(ArUco 검출기·도구)를 빌드해 둔다.
 - AI 환경은 노트북에서 Ollama `llama3.2:3b`와 프로젝트 Python 의존성을 사용한다. 실물 실행기는 기본으로 `~/Desktop/mission4/week12_env.bash`를 읽는다. 다른 PC에서는 시연 창을 열기 전에 `export IRE_AI_ENV="/실제/경로/활성화.bash"`로 준비한 환경 스크립트를 지정한다.
+- Gazebo에서 `--text-route`로 연습할 때는 [sim_demo.bash](ire_final_project/sim_demo.bash)가 `~/miniconda3`의 conda 환경 `ire_ai`를 활성화한다. YOLO·SAM 2 가중치는 기본으로 `~/ai_weights`에서 읽는다.
 - Pi: SSH 별칭 `mapping-robot`. 다르면 `IRE_PI_HOST`로 지정한다. Pi 홈에 카메라 보정 파일 `pi_camera_320x240.yaml`을 둔다.
+- Pi 브링업([pi_bringup.sh](ire_final_project/demo/pi_bringup.sh))은 팀 키트에 있던 `~/turtlebot3_ws`, `~/lecture05-repair_ws`, `~/lecture05-setup/preflight-robot.sh`를 사용한다. 다른 로봇에서는 이 스크립트의 명령을 해당 로봇의 브링업으로 바꾼다.
 
 저장소 루트에서 아래 명령을 실행한다. 이어지는 실물·Gazebo 명령도 같은 패키지 디렉터리에서 실행한다. 실물 프로필은 패키지 옆의 `../docs/project-prep/`에서 읽는다.
 
