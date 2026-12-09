@@ -28,7 +28,7 @@
 
 ### 최초 빌드와 실행
 
-Ubuntu 22.04와 ROS 2 Humble 환경에서 패키지 폴더를 ROS 2 작업공간에 둔다. 저장소의 `mission1/` 또는 이 패키지를 배치한 작업공간에서 실행한다.
+Ubuntu 22.04와 ROS 2 Humble 환경에서 패키지 폴더를 ROS 2 작업공간에 둔다. 저장소의 `week04_mission1/` 또는 이 패키지를 배치한 작업공간에서 실행한다.
 
 ```bash
 sudo apt update

@@ -45,20 +45,20 @@ RViz·수동 조작으로 접근·파지·상승 자세를 기록했다. [궤적
 | [continuous_20261120.json](mission_config/continuous_20261120.json) | 최종 실행본에 내장된 설정과 동일한 지도·궤적·기준 좌표 |
 | [교시 자세](taught_poses/), [궤적 준비 코드](scripts/prepare_continuous_paths.py) | 준비 단계 원본. 과거 설정의 검증 상태·출처 경로도 보존 |
 | [시험](tests/) | ROS 없이 상태 전환·실패 처리·기하 계산·최종 번들 일치 확인 |
-| [SHA256SUMS](SHA256SUMS) | 공개한 코드·설정·로그·사진의 해시. 11월 19일 설정의 지도·목표 출처는 당시 제출 폴더 기준 상대경로로 표기했다. `mission4/mobile_pick_place/`에서 `sha256sum -c SHA256SUMS` |
+| [SHA256SUMS](SHA256SUMS) | 공개한 코드·설정·로그·사진의 해시. 11월 19일 설정의 지도·목표 출처는 당시 제출 폴더 기준 상대경로로 표기했다. `week11_mission4/mobile_pick_place/`에서 `sha256sum -c SHA256SUMS` |
 
 **PC에서 코드와 기록 확인:** 저장소 루트에서 실행한다. 로봇은 움직이지 않는다.
 
 ```bash
 sudo apt-get install python3-numpy
-python3 mission4/mobile_pick_place/submission/pick_demo_202302200.py
-python3 -m unittest discover -s mission4/mobile_pick_place/tests -v
+python3 week11_mission4/mobile_pick_place/submission/pick_demo_202302200.py
+python3 -m unittest discover -s week11_mission4/mobile_pick_place/tests -v
 ```
 
 <details>
 <summary>실물 실행 환경과 터미널별 명령</summary>
 
-**실물 실행:** Ubuntu 22.04 / ROS 2 Humble, TurtleBot3 Manipulation의 Pi·OpenCR·팔·LiDAR를 사용한다. 드라이버 작업공간은 [Mission 2 환경 구성](../../mission2/docs/setup-and-run.md)에 따라 먼저 설치·빌드한다. 최종 코드는 독립 Python 파일이므로 별도 `colcon build`나 `ros2 run` 진입점이 필요 없다.
+**실물 실행:** Ubuntu 22.04 / ROS 2 Humble, TurtleBot3 Manipulation의 Pi·OpenCR·팔·LiDAR를 사용한다. 드라이버 작업공간은 [Mission 2 환경 구성](../../week05_mission2/docs/setup-and-run.md)에 따라 먼저 설치·빌드한다. 최종 코드는 독립 Python 파일이므로 별도 `colcon build`나 `ros2 run` 진입점이 필요 없다.
 
 Pi의 첫 터미널에서 기존 하드웨어 overlay를 source한 뒤:
 
@@ -75,7 +75,7 @@ Pi의 두 번째 터미널에서 같은 overlay를 source하고, 저장소 루�
 source /opt/ros/humble/setup.bash
 source ~/turtlebot3_ws/install/setup.bash
 export ROS_DOMAIN_ID=4 ROS_LOCALHOST_ONLY=0
-python3 mission4/mobile_pick_place/submission/pick_demo_202302200.py --execute
+python3 week11_mission4/mobile_pick_place/submission/pick_demo_202302200.py --execute
 ```
 
 실제 작업공간 위치가 다르면 overlay 경로를 맞춘다. 실행본의 DDS 피어 설정은 domain 4의 로컬 컨트롤러를 대상으로 하므로 **Pi에서 실행**한다. Nav2·teleop 등 다른 속도 명령 발행은 중지한다. 시작 전 팔의 bringup 자세, 열린 그리퍼, 물체 재배치와 지도·odom 기준 좌표가 기록 조건과 맞아야 한다. 전원 재시작·수동 이동 후에는 기준 좌표와 교시를 다시 확인해야 한다. 설정 교체는 `--config <설정.json>`으로 한다.

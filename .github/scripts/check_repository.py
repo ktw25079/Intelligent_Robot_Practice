@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SNAPSHOT = 'mission2/workspaces/'
+SNAPSHOT = 'week05_mission2/workspaces/'
 
 
 def require(condition, message):
@@ -129,7 +129,7 @@ def check_map(counts):
 
 
 def check_nav_evidence(counts):
-    base = ROOT / 'mission3'
+    base = ROOT / 'week10_mission3'
     for name in ('no_obstacle_01', 'with_obstacle_04'):
         rows = [json.loads(line) for line in (base / f'results/logs/{name}.jsonl').read_text().splitlines()]
         goals = json.loads((base / f'config/{name}_goals.json').read_text())
@@ -145,7 +145,7 @@ def check_nav_evidence(counts):
     manifest = json.loads((base / 'results/video_sources.json').read_text())
     for video in manifest['physical_videos']:
         path = (base / video['file']).resolve()
-        require(path.is_relative_to(base), 'Video path escapes mission3')
+        require(path.is_relative_to(base), 'Video path escapes week10_mission3')
         require(hashlib.sha256(path.read_bytes()).hexdigest() == video['sha256'], f'Video hash mismatch: {path.name}')
         counts['video_hashes'] += 1
 
@@ -153,14 +153,19 @@ def check_nav_evidence(counts):
 def main():
     tracked = tracked_files()
     labs = sorted({n.split("/")[0] for n in tracked
-                   if re.fullmatch(r"(?:week\d{2}|mission\d+)", n.split("/")[0])})
+                   if re.fullmatch(r"week\d{2}(?:_mission\d+|_project)?", n.split("/")[0])})
     counts = Counter()
     failures = []
     for lab in labs:
         try:
             require(f'{lab}/README.md' in tracked, f'{lab}: README missing')
             readme = (ROOT / lab / 'README.md').read_text()
-            title = f'# {lab} 실습 정리' if lab.startswith('week') else f'# Mission {lab[7:]} · '
+            if '_mission' in lab:
+                title = f"# Mission {lab.split('_mission')[1]} · "
+            elif lab.endswith('_project'):
+                title = '# Project · '
+            else:
+                title = f'# {lab} 실습 정리'
             require(readme.startswith(title), f'{lab}: README title does not follow convention')
             sections = [readme.find('\n## ' + name + '\n') for name in ('목표', '과정', '결과')]
             require(all(i >= 0 for i in sections) and sections == sorted(sections), f'{lab}: README sections missing or out of order')

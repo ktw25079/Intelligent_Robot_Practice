@@ -66,7 +66,7 @@ SSH 성공과 ROS 2 노드 검색 성공은 별도 확인 항목이다. PC와 Pi
 ```bash
 # PC와 Pi 각각: 저장소 위치가 다르면 REPO만 변경
 REPO="$HOME/intelligent_robot_practice"
-SNAPSHOT="$REPO/mission2/workspaces"
+SNAPSHOT="$REPO/week05_mission2/workspaces"
 ```
 
 Pi:

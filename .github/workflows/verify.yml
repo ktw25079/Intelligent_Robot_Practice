@@ -20,13 +20,13 @@ jobs:
           python3 .github/scripts/summarize_saved_runs.py --check
       - name: Test square patrol controller without ROS
         env:
-          PYTHONPATH: mission1/mission1_202302200
-        run: python3 -m unittest discover -s mission1/mission1_202302200/test -v
+          PYTHONPATH: week04_mission1/mission1_202302200
+        run: python3 -m unittest discover -s week04_mission1/mission1_202302200/test -v
       - name: Install numerical dependency
         run: python3 -m pip install numpy==1.26.4
       - name: Test pick and place logic and recorded evidence without ROS
         run: |
-          python3 mission4/mobile_pick_place/submission/pick_demo_202302200.py
-          python3 -m unittest discover -s mission4/mobile_pick_place/tests -v
-          cd mission4/mobile_pick_place
+          python3 week11_mission4/mobile_pick_place/submission/pick_demo_202302200.py
+          python3 -m unittest discover -s week11_mission4/mobile_pick_place/tests -v
+          cd week11_mission4/mobile_pick_place
           sha256sum -c SHA256SUMS

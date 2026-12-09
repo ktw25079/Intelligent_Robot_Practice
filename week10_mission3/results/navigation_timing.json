@@ -4,7 +4,7 @@
   "runs": [
     {
       "source": {
-        "path": "mission3/results/logs/no_obstacle_01.jsonl",
+        "path": "week10_mission3/results/logs/no_obstacle_01.jsonl",
         "sha256": "44e8d94f251755d0e9d1aff3036c79924109e5d49e762553c147bccd1b2c067f"
       },
       "goals": [
@@ -26,7 +26,7 @@
     },
     {
       "source": {
-        "path": "mission3/results/logs/with_obstacle_04.jsonl",
+        "path": "week10_mission3/results/logs/with_obstacle_04.jsonl",
         "sha256": "cd0efb9d0e02a1314555f5a247af93f2933de49be0fac353d06a718f22ea1408"
       },
       "goals": [

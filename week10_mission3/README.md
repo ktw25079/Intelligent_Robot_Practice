@@ -62,7 +62,7 @@ flowchart LR
 
 ### 3. 빌드와 실행
 
-사전 조건은 ROS 2 Humble, `colcon`, 실물 bringup 및 TurtleBot3 로봇 모델이다. 하드웨어 준비는 [Mission 2](../mission2/docs/setup-and-run.md)를 따른다. 저장소의 `mission3/`에서 별도 작업공간으로 빌드한다. 아래 복사는 `~/nav10_ws/src`에 두 패키지가 없는 최초 배치 기준이다. 기존 작업공간에서는 중복 복사하지 않는다.
+사전 조건은 ROS 2 Humble, `colcon`, 실물 bringup 및 TurtleBot3 로봇 모델이다. 하드웨어 준비는 [Mission 2](../week05_mission2/docs/setup-and-run.md)를 따른다. 저장소의 `week10_mission3/`에서 별도 작업공간으로 빌드한다. 아래 복사는 `~/nav10_ws/src`에 두 패키지가 없는 최초 배치 기준이다. 기존 작업공간에서는 중복 복사하지 않는다.
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -85,7 +85,7 @@ export ROS_DOMAIN_ID=4 ROS_LOCALHOST_ONLY=0
 ros2 launch turtlebot3_manipulation_bringup hardware.launch.py
 ```
 
-**PC 터미널 1·2 공통:** 각 터미널에서 저장소 `mission3/`로 이동하고 실행한다. 로봇 모델이 별도 overlay에 있으면 먼저 source한다.
+**PC 터미널 1·2 공통:** 각 터미널에서 저장소 `week10_mission3/`로 이동하고 실행한다. 로봇 모델이 별도 overlay에 있으면 먼저 source한다.
 
 ```bash
 source /opt/ros/humble/setup.bash

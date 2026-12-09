@@ -24,7 +24,7 @@ def one(rows, **fields):
 def navigation():
     runs = []
     for filename in ('no_obstacle_01', 'with_obstacle_04'):
-        rows, source = read_log(f'mission3/results/logs/{filename}.jsonl')
+        rows, source = read_log(f'week10_mission3/results/logs/{filename}.jsonl')
         goals = []
         for goal in ('A', 'B'):
             sent = one(rows, event='goal_sent', goal=goal)
@@ -41,7 +41,7 @@ def navigation():
 
 
 def manipulation():
-    rows, source = read_log('mission4/mobile_pick_place/results/continuous_run_11.log')
+    rows, source = read_log('week11_mission4/mobile_pick_place/results/continuous_run_11.log')
     start = one(rows, event='mission_start')['time']
     previous = start
     stages = []
@@ -74,8 +74,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Compare stored summaries without writing files')
     args = parser.parse_args()
-    outputs = {'mission3/results/navigation_timing.json': navigation(),
-               'mission4/mobile_pick_place/results/run11_timing.json': manipulation()}
+    outputs = {'week10_mission3/results/navigation_timing.json': navigation(),
+               'week11_mission4/mobile_pick_place/results/run11_timing.json': manipulation()}
     for relative, data in outputs.items():
         path = ROOT / relative
         if args.check:

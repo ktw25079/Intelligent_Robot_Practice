@@ -11,7 +11,7 @@
 <details>
 <summary>실물에서 실행하기</summary>
 
-피킹 위치와 관절각은 촬영 당시의 로봇·상자 배치에 맞춰져 있다. 팔 주변을 비우고 Pi에서 실물 브링업을 시작한다. 이 장비는 기본 작업공간 위에 보정 드라이버를 불러온다. [Pi 준비·브링업](../mission2/docs/setup-and-run.md)
+피킹 위치와 관절각은 촬영 당시의 로봇·상자 배치에 맞춰져 있다. 팔 주변을 비우고 Pi에서 실물 브링업을 시작한다. 이 장비는 기본 작업공간 위에 보정 드라이버를 불러온다. [Pi 준비·브링업](../week05_mission2/docs/setup-and-run.md)
 
 PC를 Pi와 같은 핫스팟에 연결한다. ROS 2 Humble이 설치된 PC의 저장소 루트에서 다음 명령을 실행한다. 컨트롤러 목록에서 `arm_controller`와 `gripper_controller`가 모두 `active`이고, 팔이 브링업 자세에 있으며 상자가 A에 있을 때 마지막 줄을 실행한다.
 
@@ -19,10 +19,10 @@ PC를 Pi와 같은 핫스팟에 연결한다. ROS 2 Humble이 설치된 PC의 �
 source /opt/ros/humble/setup.bash
 export ROS_DOMAIN_ID=4 ROS_LOCALHOST_ONLY=0
 ros2 control list_controllers
-python3 mission4/src/ire_week11_moveit/scripts/pick_demo_202302200.py
+python3 week11_mission4/src/ire_week11_moveit/scripts/pick_demo_202302200.py
 ```
 
-패키지로 실행하려면 같은 환경에서 저장소의 `mission4/`를 별도 작업공간으로 빌드한다.
+패키지로 실행하려면 같은 환경에서 저장소의 `week11_mission4/`를 별도 작업공간으로 빌드한다.
 
 ```bash
 cd mission4

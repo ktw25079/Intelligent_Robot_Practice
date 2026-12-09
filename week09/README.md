@@ -21,7 +21,7 @@ Ubuntu 22.04·ROS 2 Humble 노트북과 Raspberry Pi를 같은 휴대폰 핫스�
 | [teleop 헤더](turtlebot3_manipulation_teleop/include/turtlebot3_manipulation_teleop/turtlebot3_manipulation_teleop.hpp) | 직진·회전 명령 상한 설정 |
 | [teleop 소스](turtlebot3_manipulation_teleop/src/turtlebot3_manipulation_teleop.cpp) | 키 입력에 따른 속도 증감 및 Space 정지 |
 
-ROBOTIS 기반 소스는 [mission2 작업공간](../mission2/workspaces/README.md)을 사용한다. 이 폴더의 teleop은 당시 실행한 소스이며, 기존 상한 `0.26m/s`, `1.8rad/s`를 매핑용 `0.05m/s`, `0.2rad/s`로 낮췄다. 나머지 bringup·Cartographer·로봇 모델·MoveIt 설정은 mission2 소스를 재사용한다.
+ROBOTIS 기반 소스는 [mission2 작업공간](../week05_mission2/workspaces/README.md)을 사용한다. 이 폴더의 teleop은 당시 실행한 소스이며, 기존 상한 `0.26m/s`, `1.8rad/s`를 매핑용 `0.05m/s`, `0.2rad/s`로 낮췄다. 나머지 bringup·Cartographer·로봇 모델·MoveIt 설정은 mission2 소스를 재사용한다.
 
 <details>
 <summary>설치·빌드·실행 방법</summary>
@@ -41,7 +41,7 @@ bash scripts/build.sh
 
 ### 3. 실물 bringup → 지도 작성
 
-Pi의 설치·하드웨어 준비는 [mission2 실행 안내](../mission2/docs/setup-and-run.md)를 따른다. 충전기를 분리하고 로봇 배터리를 연결한 뒤 바닥에 배치하고 팔 주변 공간을 확보한다. 핫스팟의 현재 Pi 주소로 SSH 접속한다.
+Pi의 설치·하드웨어 준비는 [mission2 실행 안내](../week05_mission2/docs/setup-and-run.md)를 따른다. 충전기를 분리하고 로봇 배터리를 연결한 뒤 바닥에 배치하고 팔 주변 공간을 확보한다. 핫스팟의 현재 Pi 주소로 SSH 접속한다.
 
 ```bash
 ssh ubuntu@<현재_Pi_IP>

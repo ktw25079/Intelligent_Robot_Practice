@@ -16,17 +16,17 @@ git clone https://github.com/ktw25079/Intelligent_Robot_Practice.git "$HOME/inte
 | --- | --- | --- | --- |
 | [week02](../week02/README.md) | 빌드 없이 `run_demo.sh` 또는 Python | domain 79, localhost 1 | PC |
 | [week03](../week03/README.md) | `~/ire_ws`의 `my_first_pkg`만 빌드 | domain 79, localhost 1 | PC |
-| [Mission 1](../mission1/README.md) | `mission1/`에서 해당 패키지 빌드 | 같은 domain, localhost 1 권장 | PC / turtlesim |
-| [Mission 2](../mission2/docs/setup-and-run.md) | PC·Pi 각각 보존 소스 배치 후 빌드 | domain 4, localhost 0 | PC + Pi + OpenCR |
+| [Mission 1](../week04_mission1/README.md) | `week04_mission1/`에서 해당 패키지 빌드 | 같은 domain, localhost 1 권장 | PC / turtlesim |
+| [Mission 2](../week05_mission2/docs/setup-and-run.md) | PC·Pi 각각 보존 소스 배치 후 빌드 | domain 4, localhost 0 | PC + Pi + OpenCR |
 | [week06](../week06/README.md) | `~/tb3_sim_ws`의 시뮬레이션 패키지 빌드 | domain 66, localhost 1, sim time | PC / Gazebo |
 | [week07](../week07/README.md) | 별도 빌드 없이 URDF launch | 같은 domain, localhost 1 권장 | PC / RViz |
 | [week08](../week08/docs/pi-camera-workflow.md) | `week08/`에서 영상 패키지 빌드 | domain 4, localhost 0 | Pi 카메라 + PC |
 | [week09](../week09/README.md) | `week09/scripts/build.sh`로 지정 5개 빌드 | domain 4, localhost 0, wall time | PC + 실물 로봇 |
-| [Mission 3](../mission3/README.md) | `mission3/src`의 두 패키지를 `~/nav10_ws`에 배치 후 빌드 | domain 4, localhost 0, wall time | PC + 실물 로봇 / Nav2 |
-| [Mission 4](../mission4/README.md#과정) | Pi에서 실물 브링업, PC에서 Python 직접 실행 또는 `mission4/` 패키지 빌드 | domain 4, localhost 0 | 베이스 고정, OpenMANIPULATOR-X와 교시 위치의 상자 |
+| [Mission 3](../week10_mission3/README.md) | `week10_mission3/src`의 두 패키지를 `~/nav10_ws`에 배치 후 빌드 | domain 4, localhost 0, wall time | PC + 실물 로봇 / Nav2 |
+| [Mission 4](../week11_mission4/README.md#과정) | Pi에서 실물 브링업, PC에서 Python 직접 실행 또는 `week11_mission4/` 패키지 빌드 | domain 4, localhost 0 | 베이스 고정, OpenMANIPULATOR-X와 교시 위치의 상자 |
 | [week12](../week12/README.md) | PC의 Python 3.10 conda 환경 `ire_ai`에서 강의 노드 또는 `week12/cup_mask.py` 실행 | 실시간 Pi 영상은 domain 4, localhost 0. 저장한 컵 프레임은 ROS 연결 없이 재현 | 실시간은 Pi 카메라 + PC, 저장 영상은 PC와 모델 가중치 |
-| [이동형 부록](../mission4/mobile_pick_place/README.md) | Pi에서 독립 Python 실행, Mission 2 드라이버 overlay·NumPy 필요 | domain 4, localhost 0, wall time | 실물 로봇 / 기록 지도·교시 자세 |
-| [기말 프로젝트](../project/README.md#과정) | `project/ire_final_project`에서 패키지 단독 빌드, `~/ire_ws`(ROBOTIS)와 AI 환경 필요 | 실물 domain 4, localhost 0 / Gazebo 연습 domain 83 | PC + Pi + OpenCR, Pi 카메라 / Gazebo |
+| [이동형 부록](../week11_mission4/mobile_pick_place/README.md) | Pi에서 독립 Python 실행, Mission 2 드라이버 overlay·NumPy 필요 | domain 4, localhost 0, wall time | 실물 로봇 / 기록 지도·교시 자세 |
+| [기말 프로젝트](../week13_project/README.md#과정) | `project/ire_final_project`에서 패키지 단독 빌드, `~/ire_ws`(ROBOTIS)와 AI 환경 필요 | 실물 domain 4, localhost 0 / Gazebo 연습 domain 83 | PC + Pi + OpenCR, Pi 카메라 / Gazebo |
 
 `ROS_DOMAIN_ID`는 실습 장비의 실제 그룹과 맞춘다. 다른 도메인으로 실행한 ros2 daemon의 결과가 남아 있으면 올바른 환경을 source한 뒤 `ros2 daemon stop`으로 재탐색한다. 다른 실습의 overlay를 한 터미널에 계속 겹쳐 source하지 않고 새 터미널에서 시작한다.
 
@@ -39,7 +39,7 @@ Mission 2에서는 공유기(`192.168.0.*`)를, 9주차 지도 작성에서는 �
 3. 양쪽 ROS 터미널에서 `ROS_DOMAIN_ID=4`, `ROS_LOCALHOST_ONLY=0`을 설정한다.
 4. SSH와 별개로 ROS 노드·토픽 수신을 확인한다. SSH 성공만으로 DDS 통신을 검증한 것은 아니다.
 
-수동 주행은 Pi bringup → PC Servo·teleop 순서로 시작한다. Nav2 주행은 bringup → PC Nav2 → 초기 위치 지정 → 목표 전송 순서이며, Cartographer·teleop을 함께 실행하지 않는다. SLAM에서는 bringup 후 Cartographer도 실행한다. 정지 시 teleop의 Space를 먼저 사용하며, 현재 키보드 코드는 키를 놓아도 마지막 속도 명령을 유지한다. 하드웨어 종료 동작과 전원 준비는 [Mission 2 실행 안내](../mission2/docs/setup-and-run.md)를 따른다.
+수동 주행은 Pi bringup → PC Servo·teleop 순서로 시작한다. Nav2 주행은 bringup → PC Nav2 → 초기 위치 지정 → 목표 전송 순서이며, Cartographer·teleop을 함께 실행하지 않는다. SLAM에서는 bringup 후 Cartographer도 실행한다. 정지 시 teleop의 Space를 먼저 사용하며, 현재 키보드 코드는 키를 놓아도 마지막 속도 명령을 유지한다. 하드웨어 종료 동작과 전원 준비는 [Mission 2 실행 안내](../week05_mission2/docs/setup-and-run.md)를 따른다.
 
 ## 입력과 시간 기준
 
