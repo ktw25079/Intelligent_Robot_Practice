@@ -2,7 +2,7 @@
 
 Ubuntu 22.04와 ROS 2 Humble에서 TurtleBot3의 주행, OpenMANIPULATOR-X의 상자 이송, Pi 카메라의 물체 인식을 각각 실험했다. 강의·ROBOTIS 패키지를 바탕으로 목표 전송 순서와 팔 동작을 코드로 구성하고, 센서 입력과 실행 결과를 로그·영상으로 기록했다. 기말 프로젝트에서는 이를 묶어 LLM 글 명령으로 시작하는 자율 운반을 실물로 수행했다. [코드 출처와 담당 범위](docs/PROVENANCE.md)
 
-## 기말 프로젝트 · A에서 집어 C에 놓기
+## 기말 프로젝트
 
 12월 9일 실물 주행에서 TurtleBot3는 출발 전에 받은 두 명령에 따라 A의 물체를 C로 옮겼다. 주행 시작부터 C에서 그리퍼를 열고 2초가 지날 때까지 117.01초가 걸렸다. [미션 구성](week13_project/README.md) · [실행 로그](week13_project/results/logs/run_20261209_1205.log)
 
