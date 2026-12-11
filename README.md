@@ -2,6 +2,21 @@
 
 Ubuntu 22.04와 ROS 2 Humble에서 TurtleBot3의 주행, OpenMANIPULATOR-X의 상자 이송, Pi 카메라의 물체 인식을 각각 실험했다. 강의·ROBOTIS 패키지를 바탕으로 목표 전송 순서와 팔 동작을 코드로 구성하고, 센서 입력과 실행 결과를 로그·영상으로 기록했다. 기말 프로젝트에서는 이를 묶어 LLM 글 명령으로 시작하는 자율 운반을 실물로 수행했다. [코드 출처와 담당 범위](docs/PROVENANCE.md)
 
+## 기말 프로젝트 · A에서 집어 C에 놓기
+
+12월 9일 실물 주행에서 TurtleBot3는 출발 전에 받은 두 명령에 따라 A의 물체를 C로 옮겼다. 주행 시작부터 C에서 그리퍼를 열고 2초가 지날 때까지 117.01초가 걸렸다. [미션 구성](week13_project/README.md) · [실행 로그](week13_project/results/logs/run_20261209_1205.log)
+
+<table>
+  <tr>
+    <td><img src="week13_project/screenshots/run1209-start.jpg" width="360" alt="빈 그리퍼를 든 TurtleBot3가 출발 구간을 지나는 모습"><br><b>1. 출발점</b> · A로 주행을 시작한다.</td>
+    <td><img src="week13_project/screenshots/run1209-a-grasp.jpg" width="360" alt="A 받침 앞에서 그리퍼가 흰 물체를 양쪽에서 잡는 모습"><br><b>2. A 지점 파지</b> · 그리퍼로 흰 물체를 잡는다.</td>
+  </tr>
+  <tr>
+    <td><img src="week13_project/screenshots/run1209-carry-to-c.jpg" width="360" alt="로봇이 흰 물체를 들어 올린 채 경기장 통로를 지나는 모습"><br><b>3. C로 운반</b> · 물체를 들어 올린 채 통로를 지난다.</td>
+    <td><img src="week13_project/screenshots/run1209-c-place.jpg" width="360" alt="C 받침 위에 흰 물체가 서 있고 열린 그리퍼가 물러난 모습"><br><b>4. C 지점에 놓기</b> · 물체를 받침에 세우고 그리퍼를 연다.</td>
+  </tr>
+</table>
+
 ## 주차별 실습 기록
 
 | 주차 | 실습과 결과 | 실행 화면 |
