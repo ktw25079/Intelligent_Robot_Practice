@@ -233,6 +233,15 @@ def build(context):
         inflation = overrides.get('inflation') or {}
         for name in ('local_costmap', 'global_costmap'):
             params[name][name]['ros__parameters']['inflation_layer'].update(inflation)
+        # 12-12 real: the Pi power-bank cable swung into the LiDAR plane ~5 cm behind the base; marked as an
+        # obstacle on the footprint it made RPP report 'collision ahead' 148 times (12-09 13:30: 6) and the
+        # via->C leg took 42-118 s instead of 13 s. Beams shorter than this never mark the costmaps.
+        obstacle = overrides.get('obstacle') or {}
+        for name in ('local_costmap', 'global_costmap'):
+            for layer_name in ('obstacle_layer', 'voxel_layer'):  # local uses voxel_layer, global obstacle_layer
+                layer = params[name][name]['ros__parameters'].get(layer_name) or {}
+                if 'scan' in layer:
+                    layer['scan'].update(obstacle)
         params_file = Path(folder.name) / 'classroom_nav.yaml'
         params_file.write_text(yaml.safe_dump(params))
         nav_args['params_file'] = str(params_file)

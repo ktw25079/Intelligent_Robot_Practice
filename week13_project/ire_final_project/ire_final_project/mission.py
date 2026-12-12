@@ -440,6 +440,22 @@ class Mission(Node):
         if self.b_hold_check is not None:
             self.b_hold_check()
 
+    def fresh_tf(self, target, source, label, first=2.):
+        """A fresh (<0.5 s) transform. 12-12 real: a 2 s Wi-Fi/DDS gap at OBSERVE_A ('timed out waiting
+        for odometry') skipped the A pick and failed the run. On the real robot stop the base and wait
+        up to data_gap_wait more seconds for the stream to come back before giving up."""
+        try:
+            return self.wait(lambda: self.lookup(target, source, fresh=.5), first, label)
+        except RuntimeError:
+            if self.cfg.get('simulation', True) or not rclpy.ok():
+                raise
+            self.drive()
+            extra = float(self.cfg.get('data_gap_wait', 8.))
+            self.get_logger().warn(f'{label}: no fresh data for {first:g} s (Wi-Fi gap?); stopped, waiting up to {extra:g} s more')
+            found = self.wait(lambda: self.lookup(target, source, fresh=.5), extra, label)
+            self.get_logger().info(f'{label}: data back, continuing')
+            return found
+
     def wait(self, fn, seconds, description):
         deadline = time.monotonic() + seconds
         while rclpy.ok() and time.monotonic() < deadline:
@@ -782,9 +798,10 @@ class Mission(Node):
                 and not self.cfg.get('simulation', True):
             # 12-06 19:54 real: a hotspot stall (ping 0.4-0.8 s) failed DOCK_B at once. Stop and wait briefly.
             self.drive()
-            self.get_logger().warn('LiDAR stale; stopped and waiting up to 2 s for a fresh scan')
+            gap = 2. + float(self.cfg.get('data_gap_wait', 8.))  # 12-12: ride out a Wi-Fi gap
+            self.get_logger().warn(f'LiDAR stale; stopped and waiting up to {gap:g} s for a fresh scan')
             scan = self.wait(lambda: self.scan if self.scan is not None and self.fresh(
-                self.scan.header.stamp, 0.6) else None, 2., 'fresh LiDAR')
+                self.scan.header.stamp, 0.6) else None, gap, 'fresh LiDAR')
         if scan is None or not self.fresh(scan.header.stamp, 0.6):
             raise RuntimeError('missing fresh LiDAR')
         t = self.lookup(BASE, scan.header.frame_id)
@@ -918,7 +935,7 @@ class Mission(Node):
         odometry does not show yet (12-07 sim of a 0.4-1.0 s lag: 2.45 rad in ~5-6 s at 0.6 rad/s,
         within 0.09 rad, against 12.6 s at the 0.2 rad/s cap that hit the 12 s limit at A).
         """
-        odom = self.wait(lambda: self.lookup('odom', BASE, fresh=.5), 2, 'odometry')
+        odom = self.fresh_tf('odom', BASE, 'odometry')
         goal = math.atan2(odom[1, 0], odom[0, 0]) + angle
         delta = angle
         gain, cap = heading_gains(self.cfg)
@@ -932,7 +949,7 @@ class Mission(Node):
             # read the heading again and correct the overshoot.
             for _ in range(4 if real else 1):
                 while time.monotonic() < deadline:
-                    odom = self.wait(lambda: self.lookup('odom', BASE, fresh=.5), 2, 'odometry')
+                    odom = self.fresh_tf('odom', BASE, 'odometry')
                     delta = wrap(goal - math.atan2(odom[1, 0], odom[0, 0]))
                     now = time.monotonic()
                     ahead = sum(w * (t1 - max(t0, now - lead))
@@ -947,7 +964,7 @@ class Mission(Node):
                     break
                 self.settle()
                 sent.clear()
-                odom = self.wait(lambda: self.lookup('odom', BASE, fresh=.5), 2, 'odometry')
+                odom = self.fresh_tf('odom', BASE, 'odometry')
                 delta = wrap(goal - math.atan2(odom[1, 0], odom[0, 0]))
                 if abs(delta) < 1.5 * tolerance or time.monotonic() >= deadline:
                     break
@@ -1961,7 +1978,7 @@ class Mission(Node):
                     # Odometry arrives at about 2 Hz on the Pi 3, so one late message already exceeds 0.5 s.
                     self.drive()
                     self.get_logger().warn(f'{room} docking stopped while waiting for fresh odometry')
-                    t = self.wait(lambda: self.lookup(BASE, 'odom', fresh=.5), 1.25, f'fresh {room} docking odometry')
+                    t = self.fresh_tf(BASE, 'odom', f'fresh {room} docking odometry', 1.25)
                 if t is None:
                     raise RuntimeError('lost odometry while docking')
                 if room != 'B':
@@ -2780,19 +2797,21 @@ class Mission(Node):
         self.get_logger().warn('arm not confirmed folded; driving to C anyway')
 
     def retreat(self, distance=.19, speed=.075, minimum=None):
-        start = self.wait(lambda: self.lookup('odom', BASE, fresh=.5), 2, 'odometry')[:2, 3]
+        start = self.fresh_tf('odom', BASE, 'odometry')[:2, 3]
         deadline = time.monotonic() + 12
         try:
             while time.monotonic() < deadline:
                 self.spin()
                 t = self.lookup('odom', BASE, fresh=.5)
                 if t is None:
-                    raise RuntimeError('lost odometry while leaving shelf')
+                    t = self.fresh_tf('odom', BASE, 'odometry while leaving shelf', .5)
                 if np.linalg.norm(t[:2, 3] - start) >= distance:
                     return
                 pts = self.laser()
-                rear = pts[(pts[:, 0] < 0) & (abs(pts[:, 1]) < .14), 0]
-                if len(rear) and self.cfg['rear_x'] - max(rear) < .09:
+                rear = np.sort(pts[(pts[:, 0] < 0) & (abs(pts[:, 1]) < .14), 0])
+                # 12-12 real: one stray beam ~5 cm behind the base failed a run right after a good A pick.
+                # Need two beams to call the rear blocked.
+                if len(rear) >= 2 and self.cfg['rear_x'] - rear[-2] < .09:
                     gone = float(np.linalg.norm(t[:2, 3] - start))
                     if minimum is not None and gone >= minimum:
                         self.get_logger().warn(f'retreat stopped after {gone:.2f} m of {distance:.2f} m: rear clearance')
@@ -2859,6 +2878,11 @@ class Mission(Node):
         start_wall = time.monotonic()
         self.start_ros, self.start_wall = start_ros, start_wall
         if room == 'A':
+            # 12-12 user: a hand-set 2D Pose Estimate was only right the first time. Fit the stopped
+            # Start sweep to /map before leaving; a poor fit is skipped and the RViz pose is kept.
+            fit = self.cfg.get('relocalize_start')
+            if fit and not self.cfg.get('simulation', True):
+                self.relocalize('Start', fit)
             self.face_visible_start_marker()
         if bench_marker is not None:
             self.phase('BENCH_ALIGN_B')
@@ -2875,10 +2899,12 @@ class Mission(Node):
                 self.gate('go_c')
                 try:
                     if a_failed != 'NAV_A':
+                        # 12-12: a blocked rear now stops the back-off with a warning (minimum 0) instead of
+                        # failing the whole run while the object is held; Nav2 then plans the way to C.
                         # User 12-07: back off and leave turning room after the A pick (00:56: 0.19 m left the
                         # base near the A box and divider; RPP 'collision ahead', spin and backup cost ~31 s).
                         leave = (cfg.get('leave_retreat') or {}).get(previous)
-                        self.retreat(*map(float, leave), minimum=.19) if leave else self.retreat()
+                        self.retreat(*map(float, leave), minimum=0.) if leave else self.retreat()
                     fit = (cfg.get('relocalize_leave') or {}).get(previous)
                     if fit and not cfg.get('simulation', True):
                         self.relocalize(f'{previous}->{station}', fit)
