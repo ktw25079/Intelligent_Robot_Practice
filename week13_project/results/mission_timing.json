@@ -63,6 +63,72 @@
         "PLACE": 5.2,
         "RELEASED": 9.4
       }
+    },
+    {
+      "run": "2026-12-12 21:26",
+      "log": "logs/run_20261212_2126.log",
+      "video": null,
+      "scenario": "A (LLM 글 명령 2회 → A 파지 → C 놓기)",
+      "object_position": "A·C 상자 바깥쪽",
+      "result": "success",
+      "place_plus_2s_from_navigation_start_s": 133.28,
+      "complete_including_withdrawal_s": 137.73,
+      "phase_seconds": {
+        "PREPARE": 6.4,
+        "NAV_A": 13.6,
+        "OBSERVE_A": 13.9,
+        "DOCK_A": 7.9,
+        "PICK": 24.9,
+        "NAV_C": 41.8,
+        "OBSERVE_C": 12.4,
+        "DOCK_C": 9.6,
+        "PLACE": 4.9,
+        "RELEASED": 6.5
+      }
+    },
+    {
+      "run": "2026-12-12 21:29",
+      "log": "logs/run_20261212_2129.log",
+      "video": null,
+      "scenario": "A (LLM 글 명령 2회 → A 파지 → C 놓기)",
+      "object_position": "A·C 상자 가운데",
+      "result": "success",
+      "place_plus_2s_from_navigation_start_s": 127.2,
+      "complete_including_withdrawal_s": 131.19,
+      "phase_seconds": {
+        "PREPARE": 6.1,
+        "NAV_A": 13.7,
+        "OBSERVE_A": 20.9,
+        "DOCK_A": 6.0,
+        "PICK": 23.3,
+        "NAV_C": 28.6,
+        "OBSERVE_C": 16.9,
+        "DOCK_C": 8.9,
+        "PLACE": 4.9,
+        "RELEASED": 6.0
+      }
+    },
+    {
+      "run": "2026-12-12 21:34",
+      "log": "logs/run_20261212_2134.log",
+      "video": null,
+      "scenario": "A (LLM 글 명령 2회 → A 파지 → C 놓기)",
+      "object_position": "A·C 상자 안쪽",
+      "result": "success",
+      "place_plus_2s_from_navigation_start_s": 113.32,
+      "complete_including_withdrawal_s": 117.78,
+      "phase_seconds": {
+        "PREPARE": 6.8,
+        "NAV_A": 13.6,
+        "OBSERVE_A": 13.2,
+        "DOCK_A": 8.3,
+        "PICK": 23.1,
+        "NAV_C": 22.0,
+        "OBSERVE_C": 12.9,
+        "DOCK_C": 11.2,
+        "PLACE": 4.9,
+        "RELEASED": 6.5
+      }
     }
   ]
 }
