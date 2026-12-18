@@ -1,10 +1,10 @@
-# 지능로봇실습 · TurtleBot3 주행과 조작
+# TurtleBot3 자율 운반과 로봇팔 제어
 
-Ubuntu 22.04와 ROS 2 Humble에서 TurtleBot3의 주행, OpenMANIPULATOR-X의 상자 이송, Pi 카메라의 물체 인식을 각각 실험했다. 강의·ROBOTIS 패키지를 바탕으로 목표 전송 순서와 팔 동작을 코드로 구성하고, 센서 입력과 실행 결과를 로그·영상으로 기록했다. 기말 프로젝트에서는 이를 묶어 LLM 글 명령으로 시작하는 자율 운반을 실물로 수행했다. [코드 출처와 담당 범위](docs/PROVENANCE.md)
+“A 지점으로 가”, “C 지점으로 가”라는 두 명령을 받은 로봇이 스스로 물체를 찾아 옮기도록 만들었습니다. ROS 2에서 Nav2 주행과 MoveIt 팔 동작을 연결하고, ArUco 마커와 LiDAR로 파지 위치를 보정했습니다.
 
-## 기말 프로젝트
+**상자 위치를 바꿔 가며 실물에서 3회 연속 완주했습니다.** 12월 12일 세 차례의 기록은 113.32–133.28초로, 가장 오래 걸린 주행도 제한 시간 170초보다 36.72초 빨랐습니다.
 
-12월 9일 실물 주행에서 TurtleBot3는 출발 전에 받은 두 명령에 따라 A의 물체를 C로 옮겼다. 주행 시작부터 C에서 그리퍼를 열고 2초가 지날 때까지 117.01초가 걸렸다. 이후 실물에서 발견한 문제를 고친 현재 코드로 12월 12일 A·C 상자 위치를 세 가지로 바꿔 연속 세 번 완주했고, 같은 구간이 113.32–133.28초였다(영상 없음, 로그만). [미션 구성](week13_project/README.md) · [실행 로그](week13_project/results/logs/run_20261209_1205.log)
+[실물 시연 MP4 · 12월 9일](week13_project/results/videos/run_20261209.mp4?raw=true) · [기말 프로젝트](week13_project/README.md) · [미션 코드](week13_project/ire_final_project/ire_final_project/mission.py) · [코드 출처와 담당 범위](docs/PROVENANCE.md)
 
 <table>
   <tr>
@@ -17,21 +17,37 @@ Ubuntu 22.04와 ROS 2 Humble에서 TurtleBot3의 주행, OpenMANIPULATOR-X의 �
   </tr>
 </table>
 
+사진은 **12월 9일 시연**에서 가져왔습니다. 촬영 당시 기록은 117.01초입니다. 이후 도착 판정과 출발 위치 보정을 개선했고, 12월 12일 실행은 로그로 남겼습니다.
+
+## 실물에서 해결한 문제
+
+| 관찰한 문제 | 적용한 방법 |
+| --- | --- |
+| 로봇이 출발하자마자 도착 신호를 받음 | Nav2 성공 응답 뒤 지도상 거리가 목표에서 0.45 m를 넘으면 재시도 |
+| 물체를 잡지 못한 채 운반을 시작함 | 그리퍼가 닫힌 뒤 관절값으로 빈손을 감지하고 다시 파지 |
+| 출발 위치 오차가 주행에 누적됨 | 정지 상태에서 LiDAR가 관측한 벽과 지도를 맞춰 출발 위치 보정 |
+
+<a href="week13_project/results/mission_timing.json"><picture><source media="(prefers-color-scheme: dark)" srcset="week13_project/screenshots/mission-time-dark.png"><img src="week13_project/screenshots/mission-time.png" width="100%" alt="TurtleBot3 자율 운반 6건의 구간별 시간 및 170초 제한선"></picture></a>
+
+팔을 접은 뒤부터 그리퍼를 열고 2초가 지날 때까지 잰 시간입니다. 12월 12일에는 출발 위치 보정 시간도 포함됩니다. 그래프는 기록이 남은 완주 사례 6건을 보여줍니다. [경로와 실패 사례](week13_project/README.md) · [검증 범위](docs/EVIDENCE.md)
+
 ## 주차별 실습 기록
 
-| 주차 | 실습과 결과 | 실행 화면 |
+Ubuntu 22.04와 ROS 2 Humble에서 진행했습니다. 주차를 누르면 구현 과정과 실행 방법을, 오른쪽 링크를 누르면 원본 화면이나 영상을 볼 수 있습니다.
+
+| 실습 | 구현과 결과 | 자료 |
 | --- | --- | :---: |
-| [week02](week02/README.md) | **토픽 통신** · 기본 데모에서 talker가 보낸 `Hello World: 3`을 listener가 같은 번호로 받았다. | [<img src="week02/screenshots/talker-listener.png" width="160" alt="발행·수신 터미널의 동일한 번호">](week02/screenshots/talker-listener.png) |
-| [week03](week03/README.md) | **Python 노드 연결** · 발행자와 구독자를 패키지로 만들고 이름을 바꿨다. rqt_graph에 두 노드가 같은 토픽으로 연결됐다. | [<img src="week03/screenshots/topic-graph.png" width="160" alt="발행자와 구독자를 잇는 토픽">](week03/screenshots/rqt_graph_202302200.png) |
-| [week04 (mission1)](week04_mission1/README.md) | **turtlesim 사각 순찰** · 서비스로 정지·재개한 뒤 사각형을 두 바퀴 돌았다. 두 차례의 정지 시험에서 각각 2초간 위치와 방향이 그대로였다. | [<img src="week04_mission1/screenshots/square-path.png" width="160" alt="거북이가 완주한 사각형">](week04_mission1/screenshots/patrol_demo_stopped.png) |
-| [week05 (mission2)](week05_mission2/README.md) | **TurtleBot3 실물 구동** · 팀 작업공간에 노트북을 연결해 바퀴와 팔을 조작했다. 컨트롤러 5개가 활성화됐다. | [<img src="week05_mission2/screenshots/robot-preview.jpg" width="160" alt="바퀴와 팔을 장착한 실물 로봇">](week05_mission2/screenshots/robot-hardware.png) |
-| [week06](week06/README.md) | **Gazebo 모의 주행** · 키보드로 직진·회전·정지를 지시하고 RViz에서 센서 출력, RQt에서 속도 명령 변화를 확인했다. | [<img src="week06/screenshots/gazebo-scene.jpg" width="160" alt="Gazebo 주행 장면">](week06/screenshots/mission_capture.png) |
-| [week07](week07/README.md) | **URDF와 좌표 변환** · 링크 4개를 회전·직선·고정 관절로 연결했다. 슬라이더를 움직여 RViz 형상과 끝점 좌표의 변화를 확인했다. | [<img src="week07/screenshots/urdf-model.png" width="160" alt="RViz에 표시한 4링크 로봇">](week07/screenshots/rviz_202302200.png) |
-| [week08](week08/README.md) | **ArUco 마커 인식** · 실시간 카메라 입력을 멈추고 rosbag을 재생하자 ID 0이 다시 검출되고 자세 메시지 28개가 수신됐다. | [<img src="week08/screenshots/marker-detection.png" width="160" alt="검출한 마커와 자세 축">](week08/screenshots/02_rosbag_play_aruco_pose.png) |
-| [week09](week09/README.md) | **실물 지도 작성** · 저속으로 주행하며 만든 지도를 저장하고 다시 불러왔다. 지도는 157 × 165셀, 해상도는 0.05 m/셀이다. | [<img src="week09/results/map_preview.png" width="160" alt="저장한 점유격자 지도">](week09/results/map_preview.png) |
-| [week10 (mission3)](week10_mission3/README.md) | **Nav2 두 지점 주행** · A의 성공 응답을 받은 뒤 B를 보내도록 구현했다. 일반 주행과 상자를 둔 주행에서 각각 두 목표가 성공했다. [목표 전송 코드](week10_mission3/src/ire_week10_nav_demo/ire_week10_nav_demo/go_to_pose_202302200.py) · [목표별 로그 요약](week10_mission3/results/navigation_timing.json) | [<img src="week10_mission3/screenshots/a_obstacle_b.jpg" width="160" alt="장애물 옆을 지나는 실물 로봇">](week10_mission3/results/videos/a_obstacle_b.mp4?raw=true) [MP4 받기](week10_mission3/results/videos/a_obstacle_b.mp4?raw=true) |
-| [week11 (mission4)](week11_mission4/README.md) | **로봇 팔 상자 이송** · 실물에서 교시한 관절각으로 팔과 그리퍼를 순차 제어했다. 베이스를 고정한 한 번의 시연에서 상자를 A에서 B로 옮겼고, 그리퍼가 후퇴한 뒤에도 상자가 서 있었다. [팔·그리퍼 제어 코드](week11_mission4/src/ire_week11_moveit/scripts/pick_demo_202302200.py) · [6단계 실행 로그](week11_mission4/results/run.log) · [이동형 확장 실험](week11_mission4/mobile_pick_place/README.md) | [<img src="week11_mission4/screenshots/placement.jpg" width="160" alt="B에 상자를 놓고 물러난 그리퍼">](week11_mission4/results/mission4_202302200.mp4?raw=true) [MP4 받기](week11_mission4/results/mission4_202302200.mp4?raw=true) |
-| [week12](week12/README.md) | **카메라 물체 인식** · 같은 컵을 촬영한 7장을 비교하고, 첫 장에서 YOLOv8s의 컵 박스를 SAM 2에 전달했다. 320 × 240 영상에서 마스크 중심은 (164, 165), 면적은 14,496픽셀이었다. [재현 코드](week12/cup_mask.py) · [프레임별 검출값](week12/results/cup-detections.json) | [<img src="week12/screenshots/cup-detection-mask.png" width="160" alt="같은 컵의 탐지 박스와 분할 마스크">](week12/screenshots/cup-detection-mask.png) [결과 확대](week12/screenshots/cup-detection-mask.png) |
-| [week13 (project)](week13_project/README.md) | **기말 프로젝트 · 자율 운반** · 출발 전 LLM 글 명령 두 개를 받고 A로 주행해 ArUco와 LiDAR로 정렬한 뒤 MoveIt으로 물체를 집어 C에 세웠다. 촬영한 두 실물 주행에서 Place 후 2초까지 117.01 s, 125.42 s였고, 현재 코드는 상자 위치 세 가지에서 연속 3회 완주(113.32–133.28 s, 로그)했다. [미션 노드](week13_project/ire_final_project/ire_final_project/mission.py) · [단계별 시간](week13_project/results/mission_timing.json) | [<img src="week13_project/screenshots/c-place.jpg" width="160" alt="C 상자 위에 물체를 세운 로봇">](week13_project/results/videos/run_20261209.mp4?raw=true) [MP4 받기](week13_project/results/videos/run_20261209.mp4?raw=true) |
+| [week02](week02/README.md) | **토픽 통신** · 기본 데모에서 talker가 보낸 `Hello World: 3`을 listener가 같은 번호로 받았습니다. | [화면](week02/screenshots/talker-listener.png) |
+| [week03](week03/README.md) | **Python 노드 연결** · 발행자와 구독자를 패키지로 만들고 이름을 바꿨습니다. rqt_graph에 두 노드가 같은 토픽으로 연결됐습니다. | [화면](week03/screenshots/rqt_graph_202302200.png) |
+| [week04 (mission1)](week04_mission1/README.md) | **turtlesim 사각 순찰** · 서비스로 정지·재개한 뒤 사각형을 두 바퀴 돌았습니다. 두 차례의 정지 시험에서 각각 2초간 위치와 방향이 그대로였습니다. | [화면](week04_mission1/screenshots/patrol_demo_stopped.png) |
+| [week05 (mission2)](week05_mission2/README.md) | **TurtleBot3 실물 구동** · 팀 작업공간에 노트북을 연결해 바퀴와 팔을 조작했습니다. 컨트롤러 5개가 활성화됐습니다. | [화면](week05_mission2/screenshots/robot-hardware.png) |
+| [week06](week06/README.md) | **Gazebo 모의 주행** · 키보드로 직진·회전·정지를 지시하고 RViz에서 센서 출력, RQt에서 속도 명령 변화를 확인했습니다. | [화면](week06/screenshots/mission_capture.png) |
+| [week07](week07/README.md) | **URDF와 좌표 변환** · 링크 4개를 회전·직선·고정 관절로 연결했습니다. 슬라이더를 움직여 RViz 형상과 끝점 좌표의 변화를 확인했습니다. | [화면](week07/screenshots/rviz_202302200.png) |
+| [week08](week08/README.md) | **ArUco 마커 인식** · 실시간 카메라 입력을 멈추고 rosbag을 재생하자 ID 0이 다시 검출되고 자세 메시지 28개가 수신됐습니다. | [화면](week08/screenshots/02_rosbag_play_aruco_pose.png) |
+| [week09](week09/README.md) | **실물 지도 작성** · 저속으로 주행하며 만든 지도를 저장하고 다시 불러왔습니다. 지도는 157 × 165셀, 해상도는 0.05 m/셀입니다. | [화면](week09/results/map_preview.png) |
+| [week10 (mission3)](week10_mission3/README.md) | **Nav2 두 지점 주행** · A의 성공 응답을 받은 뒤 B를 보내도록 구현했습니다. 일반 주행과 상자를 둔 주행에서 각각 두 목표가 성공했습니다. [목표 전송 코드](week10_mission3/src/ire_week10_nav_demo/ire_week10_nav_demo/go_to_pose_202302200.py) · [목표별 로그 요약](week10_mission3/results/navigation_timing.json) | [영상](week10_mission3/results/videos/a_obstacle_b.mp4?raw=true) |
+| [week11 (mission4)](week11_mission4/README.md) | **로봇 팔 상자 이송** · 실물에서 교시한 관절각으로 팔과 그리퍼를 순차 제어했습니다. 베이스를 고정한 한 번의 시연에서 상자를 A에서 B로 옮겼고, 그리퍼가 후퇴한 뒤에도 상자가 서 있었습니다. [팔·그리퍼 제어 코드](week11_mission4/src/ire_week11_moveit/scripts/pick_demo_202302200.py) · [6단계 실행 로그](week11_mission4/results/run.log) · [이동형 확장 실험](week11_mission4/mobile_pick_place/README.md) | [영상](week11_mission4/results/mission4_202302200.mp4?raw=true) |
+| [week12](week12/README.md) | **카메라 물체 인식** · 같은 컵을 촬영한 7장을 비교하고, 첫 장에서 YOLOv8s의 컵 박스를 SAM 2에 전달했습니다. 320 × 240 영상에서 마스크 중심은 (164, 165), 면적은 14,496픽셀이었습니다. [재현 코드](week12/cup_mask.py) · [프레임별 검출값](week12/results/cup-detections.json) | [화면](week12/screenshots/cup-detection-mask.png) |
+| [week13 (project)](week13_project/README.md) | **기말 프로젝트** · 글 명령 두 개로 A에서 물체를 집고 C로 운반했습니다. [단계별 시간](week13_project/results/mission_timing.json) | [영상](week13_project/results/videos/run_20261209.mp4?raw=true) · [로그](week13_project/results/logs/run_20261209_1205.log) |
 
 [iCIR 강의 저장소](https://github.com/iCIRLab/icir_ire_lecture/tree/a3ddb05a3e8a4bcaf7dfeb0962a57664bbd9d699) · [실습별 실행 환경](docs/REPRODUCIBILITY.md) · [검증 자료와 측정 범위](docs/EVIDENCE.md)
