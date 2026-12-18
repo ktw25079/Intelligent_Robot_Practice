@@ -1,6 +1,5 @@
 """Rebuild the two mission figures from the recorded phases and navigation settings."""
-import json
-import re
+from check_mission import checked_runs
 
 import numpy as np
 import yaml
@@ -35,15 +34,7 @@ def save(fig, name, dark):
 
 
 def runs():
-    data = json.loads((ROOT / "results/mission_timing.json").read_text(encoding="utf-8"))
-    for run in data["runs"]:
-        log = (ROOT / "results" / run["log"]).read_text(encoding="utf-8")
-        phases = {phase: float(t) for t, phase in
-                  re.findall(r"\[([\d.]+)\] .*?phase=(\w+)", log)}
-        match = re.search(r"\[([\d.]+)\] .*?Place \+ 2 s: ROS=([\d.]+)s", log)
-        end, total = map(float, match.groups())
-        if total != run["place_plus_2s_from_navigation_start_s"] or "DONE" not in phases:
-            raise ValueError(run["log"])
+    for run, total, _, phases, end in checked_runs():
         # The clock starts before NAV_A and includes start localization if enabled.
         times = [end-total, phases["OBSERVE_A"], phases["NAV_C"],
                  phases["OBSERVE_C"], phases["RELEASED"], end]
