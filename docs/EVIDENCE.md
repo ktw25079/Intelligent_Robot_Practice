@@ -30,10 +30,13 @@
 
 ```bash
 python3 .github/scripts/check_repository.py
+python3 week13_project/check_mission.py
+python3 week13_project/test_check_mission.py
 PYTHONPATH=week04_mission1/mission1_202302200 \
   python3 -m unittest discover -s week04_mission1/mission1_202302200/test -v
 ```
 
+- [기말 프로젝트의 6개 로그](../week13_project/check_mission.py)에서 파지·이송·놓기 순서와 170초 제한 확인, [불완전한 실행을 제외하는 테스트](../week13_project/test_check_mission.py)
 - 주차·미션 README, 코드, 사진과 결과 파일의 존재 여부
 - 직접 관리하는 Markdown의 상대경로 링크·이미지 참조와 추적 파일 여부
 - Python 구문, Bash 구문, XML·JSON 파싱과 PNG/JPEG/PDF 파일 표식
