@@ -281,7 +281,7 @@ class Mission(Node):
         self.waiting_command = None
         self.request_stamp = 0
         self.command_steps = ()
-        # 12-07 16:00 user: in A the operator may type "C 지점으로 가" any time after the start; keep it until the gate.
+        # Queue an early go_c command until the pick phase has finished.
         self.early_commands = set()
         self.phase('IDLE')
 
@@ -382,7 +382,7 @@ class Mission(Node):
                 if marker is not None and (not at_b or type(marker) is not int or marker < 0):
                     raise ValueError('bench marker requires an at-B attempt and a nonnegative marker ID')
                 if at_b:
-                    # 12-06 23:4x user: practise A at a spot without the map (find the marker, align, pick).
+                    # Bench practice for A uses local marker alignment without map navigation.
                     practice_a = room == 'A' and marker is None
                     if (not practice_a and (room != 'B' or target.strip().lower() not in ('bottle', 'cup'))) \
                             or guided or wait_for_c:
@@ -541,7 +541,6 @@ class Mission(Node):
                 if not via:
                     self.action(self.nav, NavigateToPose.Goal(pose=stamped(x, y, yaw)), 'Nav2 ' + room, 120)
                 else:
-                    # 12-07 user: other teams pass a point in the open middle of the map between A and C.
                     # Head each via point toward the next point so the route does not turn at it.
                     points = [tuple(map(float, p[:2])) for p in via] + [(float(x), float(y))]
                     poses = [stamped(px, py, math.atan2(qy - py, qx - px))
@@ -602,8 +601,7 @@ class Mission(Node):
         req.num_planning_attempts = 3
         req.allowed_planning_time = 3.
         real_arm = group == 'arm' and not self.cfg['simulation']
-        # 12-07 user: as fast as possible. Transit moves at twice the speed; the moves that place
-        # the fingers around an object or on a shelf keep 0.25.
+        # Only transit moves use the faster scale. Keep the default for grasp and placement.
         fast = real_arm and label in self.cfg.get('fast_arm_moves', ())
         req.max_velocity_scaling_factor = req.max_acceleration_scaling_factor = \
             float(self.cfg.get('fast_arm_scaling', .5)) if fast else 0.25
@@ -1047,9 +1045,8 @@ class Mission(Node):
         y = fitted[1] - (s * base_from_scan[0, 3] + c * base_from_scan[1, 3])
         delta = wrap(math.atan2(xy[1] - y, xy[0] - x) - yaw)
         if self.cfg['stations']['B'].get('view_aim_objects') and not self.cfg.get('simulation', True):
-            # 12-06 20:02 real: after the fit the mapped box centre put the box at the right edge of
-            # the 28 deg view; with the bottle on the left the cup was out of frame (user photo).
-            # Aim at the middle of the items the LiDAR sees in front of the back wall instead.
+            # Aiming at the mapped box centre can crop the cup in the 28-degree field of view.
+            # Use the midpoint of the LiDAR returns in front of the back wall.
             fc, fs = math.cos(fitted[2]), math.sin(fitted[2])
             world = np.c_[fitted[0] + fc * pts[:, 0] - fs * pts[:, 1], fitted[1] + fs * pts[:, 0] + fc * pts[:, 1]]
             found = objects_bearing(world, (x, y), xy)
@@ -1436,9 +1433,8 @@ class Mission(Node):
         station = self.cfg['stations']['B']
         if (getattr(self, 'b_scan_radius', None) and not self.cfg.get('simulation', True)
                 and self.b_target in station.get('scan_relocate_targets', ())):
-            # 12-06 21:32 real cup: docked 7 cm right of the cup (user photo). The direct scan only
-            # looks 2.5 cm either side of the far click ray, so it never saw the cup. Fit the
-            # opaque cup's own LiDAR arc beside the target and dock on that instead.
+            # A 7 cm lateral error exceeded the narrow search around the click ray.
+            # Refit the cup arc from nearby returns before docking.
             found = scan_round_near(world, *self.b_ray, center, self.b_scan_radius,
                                     half_width=float(station.get('scan_relocate_half_width', .10)),
                                     depth_window=window + .02,
@@ -2270,8 +2266,7 @@ class Mission(Node):
         reference = last_stamp = fault = None
         empty = self.cfg['gripper_empty_closed'][target]
         width_change = max(.0007, 2*(empty['max']-empty['min']))
-        # Real kit, user 12-06 17:35: a PET bottle may crush while lifted; carry on while the jaw
-        # stays above the empty-hand limit and does not open.
+        # A PET bottle can compress during lift. Check the empty-hand limit and jaw opening.
         squeeze = (not self.cfg.get('simulation', True)
                    and bool((self.cfg['stations']['B'].get('lift_sag_tolerance') or {}).get('allow_squeeze')))
         # Real kit: ros2_control near 4 Hz with jitter (12-06 16:52 failed at the 0.6 s limit).
@@ -2379,8 +2374,7 @@ class Mission(Node):
             reference = jaw
             last_stamp = Time.from_msg(joints[-1].header.stamp).nanoseconds
             if not self.cfg.get('simulation', True) and b.get('lift_regardless'):
-                # User 12-06 22:57: "덜 잡혀도 무조건 잡아 올리게". A failed hold check during
-                # motion is logged once and the payload is carried on.
+                # In the optional B trial, log the first hold error without interrupting the motion.
                 def lenient_hold():
                     try:
                         check_hold()
@@ -2689,9 +2683,7 @@ class Mission(Node):
             steer = (room == 'B' and not self.cfg['simulation'] and getattr(self, 'b_scan_radius', None)
                      and target in station.get('insert_steer_targets', ()))
             if steer:
-                # User 12-06 22:58: if the fingers seem to touch the cup, adjust the direction
-                # slightly and still push the gripper deep. Re-fit the cup arc at rest before
-                # each part of the insertion and follow a cup that a finger has pushed aside.
+                # Refit the stationary cup arc at each insertion step to track lateral displacement.
                 self.b_insert_cup, self.b_insert_shift = point(t, center)[:2].copy(), 0.
                 pre, goal = self.steer_insert([pre, goal], approach, 'before pre-grasp')
             self.arm(pre, 'pre-grasp')
@@ -2701,7 +2693,7 @@ class Mission(Node):
                 self.arm(middle, 'half-way into the grasp')
                 goal, = self.steer_insert([goal], approach, 'half-way in')
             if a_foot:
-                # User 12-07: with the fingers spread, use the LiDAR so the object ends up inside the gripper.
+                # Recheck the pedestal with LiDAR before closing the fingers.
                 goal = self.a_insert_check(goal, tag_goal, approach, station, 'at pre-grasp')
             self.arm(goal, 'perceived pick')
             pre_close = self.closed_joint + .004
@@ -2733,7 +2725,7 @@ class Mission(Node):
                 try:
                     self.verified_b_lift(goal, target, view)
                 except RuntimeError as exc:
-                    # User 12-06 22:57: lift it whatever the readback says.
+                    # The B trial permits continued motion after an unsuccessful lift check.
                     self.get_logger().warn(f'B lift check failed ({exc}); lifting and carrying anyway '
                                            f'(lift_regardless)')
                     self.b_hold_check = None
@@ -2878,8 +2870,7 @@ class Mission(Node):
         start_wall = time.monotonic()
         self.start_ros, self.start_wall = start_ros, start_wall
         if room == 'A':
-            # 12-12 user: a hand-set 2D Pose Estimate was only right the first time. Fit the stopped
-            # Start sweep to /map before leaving; a poor fit is skipped and the RViz pose is kept.
+            # Fit the stationary start scan to the map. Keep the RViz pose if the fit is poor.
             fit = self.cfg.get('relocalize_start')
             if fit and not self.cfg.get('simulation', True):
                 self.relocalize('Start', fit)
@@ -2890,8 +2881,7 @@ class Mission(Node):
             self.bench_align_marker(bench_marker)
         route = (room,) if self.at_b else (room, 'C')
         legs = cfg.get('nav_via') or {}
-        # 12-07 16:00 user: even when A cannot be picked, still go to C for the arrival and approach
-        # points, run the place motion and withdraw the arm. Only the A station is soft.
+        # The course scores the approach to C separately. A skipped pick can still reach DONE.
         soft_a = room == 'A' and not self.at_b and cfg.get('continue_after_a_failure', True)
         a_failed = None
         for previous, station in zip(('Start',) + route, route):
@@ -2901,8 +2891,7 @@ class Mission(Node):
                     if a_failed != 'NAV_A':
                         # 12-12: a blocked rear now stops the back-off with a warning (minimum 0) instead of
                         # failing the whole run while the object is held; Nav2 then plans the way to C.
-                        # User 12-07: back off and leave turning room after the A pick (00:56: 0.19 m left the
-                        # base near the A box and divider; RPP 'collision ahead', spin and backup cost ~31 s).
+                        # A 0.19 m retreat left too little turning clearance near the divider.
                         leave = (cfg.get('leave_retreat') or {}).get(previous)
                         self.retreat(*map(float, leave), minimum=0.) if leave else self.retreat()
                     fit = (cfg.get('relocalize_leave') or {}).get(previous)
