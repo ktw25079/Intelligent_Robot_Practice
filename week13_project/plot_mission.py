@@ -73,11 +73,14 @@ def timing(dark):
     ax.text(170,-.69,"제한 170 s", ha="right", color=sub, fontsize=12)
     for j, (_,total,parts) in enumerate(rows):
         left = 0
-        for color, value in zip(colors, parts):
+        for stage, (color, value) in enumerate(zip(colors, parts)):
             ax.barh(j, value, .56, left=left, color=color)
+            if stage == 2:  # NAV_C to OBSERVE_C, including any recovery
+                ax.text(left + value / 2, j, f"{value:.1f}", ha="center", va="center",
+                        fontsize=11, weight="bold", color=bg)
             left += value
         ax.text(left+2,j,f"{total:.2f}",va="center",weight="bold",color=ink,fontsize=13)
-    labels = ["위치 보정·A 이동","A 파지","C 이동","C 놓기","개방 후 대기"]
+    labels = ["A 이동","A 파지","C 이동","C 놓기","개방 후 대기"]
     fig.legend([Patch(color=c) for c in colors], labels, ncol=5, frameon=False,
                loc="center left", bbox_to_anchor=(.027,.80), labelcolor=sub,
                columnspacing=1.3, handlelength=1.1, handletextpad=.5)
