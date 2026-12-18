@@ -18,6 +18,10 @@ jobs:
         run: |
           python3 .github/scripts/check_repository.py
           python3 .github/scripts/summarize_saved_runs.py --check
+      - name: Check final mission logs and reject false completions
+        run: |
+          python3 week13_project/check_mission.py
+          python3 week13_project/test_check_mission.py
       - name: Test square patrol controller without ROS
         env:
           PYTHONPATH: week04_mission1/mission1_202302200
