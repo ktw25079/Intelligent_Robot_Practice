@@ -4,8 +4,8 @@
 Checks what broke real runs on 12-06/12-07: Pi 5 V undervoltage, controllers not active,
 joint/odom/scan/image rates, camera calibration, initial pose, Nav2, stationary LiDAR noise
 and the local Ollama. Prints one line per item. It never moves the robot.
-12-09 user: real runs work at 1.0-1.8 Hz joint/odom, so only fatal states are [FAIL] (exit 1, field_run
-asks y/N); weak-but-workable values are yellow [주의] and do not stop the start.
+Only blocking conditions return [FAIL]. Low joint/odom rates observed during completed
+runs (1.0–1.8 Hz) are warnings.
 """
 import argparse
 import json
