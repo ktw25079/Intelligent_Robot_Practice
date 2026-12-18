@@ -18,7 +18,17 @@
 | 이동형 부록 | iCIR Lecture11 MoveIt2의 6단계 교시 과제·ROBOTIS 컨트롤러 | 교시 궤적 생성·MoveIt 상태 유효성 확인, 팔 액션과 자체 베이스 제어 연동, 실행 상태 검사 | [실행·준비 코드](../week11_mission4/mobile_pick_place/README.md#과정) · [원본 해시](../week11_mission4/mobile_pick_place/SHA256SUMS) |
 | 기말 프로젝트 | ROBOTIS TurtleBot3 Manipulation·Home Service Challenge(ArUco 검출기), Nav2·MoveIt, iCIR 12주차 영상·언어 노드, Ollama `llama3.2:3b`, YOLOv8·SAM 2 | 시나리오 상태 기계, 마커·LiDAR 도킹과 A 직각 맞춤, AMCL 재맞춤, Nav2 도착 재확인·재시도, 관측 기반 파지·놓기 자세 계산, LLM 명령 검증, 출발 전 점검·4분할 시연 도구, Gazebo 연습장 | [미션 노드](../week13_project/ire_final_project/ire_final_project/mission.py) · [실물 결과](../week13_project/README.md#결과) |
 
-강의 예제나 팀 제공 드라이버를 새로운 알고리즘의 독자 구현으로 표현하지 않는다. 개발·수정한 부분과 설치·운용·검증한 부분을 각 실습 문서에서 구분한다.
+## 기말 프로젝트에서 바꾼 부분
+
+Nav2는 경로 계획과 이동, MoveIt은 팔의 동작 계획에 사용했다. [미션 노드](../week13_project/ire_final_project/ire_final_project/mission.py)에서 두 시스템을 연결하고, 실물 실행에서 발견한 오판을 다음 기준으로 처리했다.
+
+| 관찰한 문제 | 적용한 판단 | 확인할 근거 |
+| --- | --- | --- |
+| 출발 직후 도착 응답 | 목표까지 지도상 거리가 0.45 m를 넘으면 다시 이동 | [도착 판정과 재시도](../week13_project/README.md#과정) |
+| 그리퍼가 완전히 닫혀도 운반 시작 | A의 관절값이 −0.2 mm 미만이면 한 번 재시도 | [파지 설정](../week13_project/docs/project-prep/field_team_125840_candidate.yaml) |
+| 출발 자세 오차 누적 | 정지 스캔과 지도 벽을 맞추고 보정 전후의 일치율 기록 | [실물 실행 로그](../week13_project/results/logs/run_20261212_2126.log) |
+
+코드 작성에는 AI 도구를 활용했다. [출발 자세 보정 등의 변경 이력](https://github.com/ktw25079/Intelligent_Robot_Practice/commit/5fe4236e52478191a439bd06ab076a203aef5e17)에 공동 작성자로 표시돼 있다. 시연 중에는 별도로 로컬 언어 모델이 두 이동 명령을 해석했다. [명령 처리](../week13_project/ire_final_project/ai/command.py) · [실험 조건과 결과](../week13_project/README.md#결과)
 
 ## 보존 원칙
 
