@@ -49,7 +49,7 @@ def interpret(text, args):
     data = json.loads(raw)
     action = data['action']
     if args.text_route and action in ('go_a', 'go_b'):
-        # 12-07 16:00 user: scenario A is also started by the LLM ("A 지점으로 가"), then "C 지점으로 가".
+        # Map a route destination to the corresponding start scenario.
         data = {'scenario': action[-1].upper()}
         action = 'start'
     if re.search(r'하지\s*마|하지\s*말|가지\s*마|잡지\s*마|놓지\s*마|말아|말고', text):
@@ -262,9 +262,7 @@ def main():
         if args.text_route:
             cmd = typed_command(args, 'start', f'{args.expect_start} 지점으로 가')
             if args.expect_start == 'A':
-                # 12-07 user: "A 지점으로 가" then "C 지점으로 가", both read by the LLM. Lecture p12 allows
-                # in-run commands only in scenario 2, so A takes both before it leaves Start; the mission
-                # keeps the C command and never stops at WAIT_GO_C.
+                # Collect both destinations before leaving Start. The mission queues go_c.
                 print('C 명령도 출발 전에 받습니다. 두 번째 명령을 입력하면 로봇이 출발합니다.', flush=True)
                 then = typed_command(args, 'go_c', 'C 지점으로 가')
         else:

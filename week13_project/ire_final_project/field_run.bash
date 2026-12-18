@@ -53,7 +53,7 @@ export ROS_DOMAIN_ID=4 ROS_LOCALHOST_ONLY=0
 export TURTLEBOT3_MODEL=waffle_pi
 ai_env="${IRE_AI_ENV:-$HOME/Desktop/mission4/week12_env.bash}"
 if [[ "$action" == start && "$mode" != bench && "${IRE_SKIP_CHECK:-0}" != 1 ]]; then
-  # 12-07 user: at the demo, check what broke real runs before the commands.
+  # Check power, controllers, sensors and navigation before motion.
   if ! /usr/bin/python3 "$pkg/tools/demo_check.py" --profile "$profile"; then
     read -r -p $'\033[1;33mFAIL 항목이 있습니다(미션 실패 가능). 그래도 시작할까요? [y/N] \033[0m' answer
     [[ "$answer" == y || "$answer" == Y ]] || { echo '시작하지 않았습니다. 고친 뒤 같은 명령을 다시 실행하세요.'; exit 1; }
@@ -65,7 +65,7 @@ if [[ "$action" == start ]]; then
     exec python "$pkg/ai/command.py" --text-route --target "$target" --vision sam --expect-start B
   fi
   if [[ "$mode" == A && "$target" != direct ]]; then
-    # 12-07 user: A by the local LLM too (bonus); "start A direct" keeps the old start without the LLM.
+    # Use local language parsing unless the direct start mode was selected.
     source "$ai_env"
     exec python "$pkg/ai/command.py" --text-route --expect-start A
   fi

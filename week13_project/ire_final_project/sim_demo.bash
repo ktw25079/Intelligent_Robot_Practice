@@ -39,7 +39,7 @@ if [[ "$room" == B ]]; then
         vision=${vision:-hybrid}
     fi
 elif [[ "${1:-}" == --text-route && $# == 1 ]]; then
-    # 12-07 user: A by the LLM too — type "A 지점으로 가", then "C 지점으로 가" (may be typed at once).
+    # Use the same two text commands as the field run for scenario A.
     source_args=(--text-route); shift
 elif (( $# )); then usage; exit 2; fi
 pkg=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
