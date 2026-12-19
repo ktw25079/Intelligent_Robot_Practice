@@ -42,11 +42,24 @@ flowchart LR
     C --> D["C 놓기<br/>개방 후 2초 대기"]
 ```
 
-A에서 파지를 건너뛰어도 C 접근을 시도하도록 설정했다. 따라서 `DONE`은 실행 종료를 뜻한다. [운반 기록 판정 기준](#운반-기록-판정-기준)은 파지와 놓기 동작을 별도로 확인한다.
+시연 당시에는 C 접근에도 별도 점수가 있어 A 파지에 실패해도 C로 갈 수 있었다. 그래서 기록의 `DONE`만으로는 운반 성공을 판정하지 않았다. [실물 로그 판정 기준](#운반-기록-판정-기준)
+
+**파지 실패 시 동작**
+
+시연 후 [실물 운반 설정](docs/project-prep/field_team_125840_candidate.yaml)에서 `continue_after_a_failure`를 `false`로 지정했다. A에서 주행이나 파지에 실패하면 C로 출발하지 않는다.
+
+| A에서 그리퍼를 닫은 뒤 | [파지 판정](ire_final_project/ire_final_project/grasp.py)과 다음 동작 |
+| --- | --- |
+| 관절값이 −0.20 mm 이상 | 현재 파지점에서 들어 올린다. |
+| 첫 측정값이 −0.20 mm 미만 | 집게를 열고 LiDAR로 파지점을 다시 확인한 뒤 한 번 더 집는다. |
+| 재시도 후에도 기준 미달 | 들어 올리기 전에 중단하고 `FAILED`로 전환한다. |
+| 유효한 측정값이 없거나 수신 시간 초과 | 파지 성공으로 처리하지 않고 중단한다. |
+
+변경한 판정은 [모의 입력과 저장 로그](test_check_mission.py)로 검사했다. 아래 실물 기록은 변경 전 주행이다.
 
 ### 2. 주요 코드
 
-[실행 순서](ire_final_project/ire_final_project/mission.py#L2828-L2944)에서 A와 C의 주행, 관측, 도킹, 팔 동작을 차례로 호출한다. [도착 판정](ire_final_project/ire_final_project/mission.py#L566-L580)은 지도 좌표를 받았을 때 목표까지의 거리를 검사한다. 좌표를 받지 못하면 이 검사를 건너뛴다.
+[실행 순서](ire_final_project/ire_final_project/mission.py#L2825-L2942)에서 A와 C의 주행, 관측, 도킹, 팔 동작을 차례로 호출한다. [도착 판정](ire_final_project/ire_final_project/mission.py#L567-L580)은 지도 좌표를 받았을 때 목표까지의 거리를 검사한다. 좌표를 받지 못하면 이 검사를 건너뛴다.
 
 | 파일 | 내용 |
 | --- | --- |
@@ -132,7 +145,7 @@ ROS 도메인 83과 Gazebo 포트 11467을 사용하며, 실물 도메인(4)과 
 | [<img src="screenshots/sequence-20261209.jpg" width="420" alt="12-09 주행: 출발, A 파지, 운반, C 놓기">](results/videos/run_20261209.mp4?raw=true) | [<img src="screenshots/sequence-20261207.jpg" width="420" alt="12-07 주행: A 파지에서 C 놓기까지">](results/videos/run_20261207.mp4?raw=true) |
 | [MP4 받기 (720×1280, 2:01)](results/videos/run_20261209.mp4?raw=true) · [로그](results/logs/run_20261209_1205.log) | [MP4 받기 (720×1280, 2:12)](results/videos/run_20261207.mp4?raw=true) · [로그](results/logs/run_20261207_1213.log) |
 
-두 영상은 현재 코드보다 앞선 버전의 주행이다. 12-09 오후에 넣은 도착 재확인·C 재시도·팽창 반경 축소·A 직각 맞춤은 영상 뒤에 추가했다. 12월 12일에는 출발 자세 보정과 통신 끊김 대기 등을 추가했다. 이 버전의 실물 결과는 아래 로그 세 건에 남아 있다.
+12-09 오후에 넣은 도착 재확인·C 재시도·팽창 반경 축소·A 직각 맞춤은 영상 뒤에 추가했다. 12월 12일에는 출발 자세 보정과 통신 끊김 대기 등을 추가했다. 이 버전의 실물 결과는 아래 로그 세 건에 남아 있다.
 
 원본 MOV(1080p HEVC)는 [GitHub Release `project-final`](https://github.com/ktw25079/Intelligent_Robot_Practice/releases/tag/project-final)에 올렸다.
 
@@ -142,7 +155,7 @@ ROS 도메인 83과 Gazebo 포트 11467을 사용하며, 실물 도메인(4)과 
 
 ### 운반 기록 판정 기준
 
-A에서 집게를 닫은 뒤 관절값이 −0.2 mm보다 작으면 한 번 더 집는다. 두 번째에도 빈손이면 경고 후 이동을 계속한다. 이 경우와 파지를 생략한 경우는 시간표에서 제외한다. [미션 코드](ire_final_project/ire_final_project/mission.py) · [실물 설정](docs/project-prep/field_team_125840_candidate.yaml)
+시연 당시 두 번째 파지에도 실패하면 경고를 남기고 이동할 수 있었다. 파지를 생략했거나 재시도 후에도 빈손인 기록은 운반 시간표에서 제외했다. [시연 당시 코드](https://github.com/ktw25079/Intelligent_Robot_Practice/blob/c3ff7751e71e76f75cf12921e3d8a93ebc74a2ff/week13_project/ire_final_project/ire_final_project/mission.py#L2704-L2723)
 
 [로그 검사](check_mission.py)는 파지 확인 → 들어 올리기 → C 이동 → 놓기 자세 → 그리퍼 열기 → 2초 대기 → 후퇴 순서를 검사한다. 제한 시간은 그리퍼 개방 후 2초까지다. 아래 관절값은 집게를 닫은 뒤 기록한 값으로, 양쪽 손가락 사이의 실제 폭과 다르다.
 
@@ -152,7 +165,7 @@ A에서 집게를 닫은 뒤 관절값이 −0.2 mm보다 작으면 한 번 더 
 | [가운데](results/logs/run_20261212_2129.log) | 0.76 mm | 127.20초 | 42.80초 |
 | [안쪽](results/logs/run_20261212_2134.log) | 0.78 mm | 113.32초 | 56.68초 |
 
-[실물 설정](docs/project-prep/field_team_125840_candidate.yaml#L27)에서 빈손 판정 기준은 −0.20 mm다. 세 번 모두 첫 파지의 관절값이 이 기준보다 0.91~0.98 mm 높아 [재시도](ire_final_project/ire_final_project/mission.py#L2704-L2723)를 실행하지 않았다. 이 세 건으로는 재시도의 성공률이나 물체를 놓은 뒤의 직립 상태를 판단할 수 없다.
+[실물 설정](docs/project-prep/field_team_125840_candidate.yaml#L27)에서 빈손 판정 기준은 −0.20 mm다. 세 번 모두 첫 파지의 관절값이 이 기준보다 0.91~0.98 mm 높아 [재시도](ire_final_project/ire_final_project/mission.py#L2707-L2720)를 실행하지 않았다. 이 세 건으로는 재시도의 성공률이나 물체를 놓은 뒤의 직립 상태를 판단할 수 없다.
 
 <details>
 <summary>저장된 6건과 실패 사례 검사</summary>
@@ -164,7 +177,7 @@ python3 check_mission.py
 python3 test_check_mission.py
 ~~~
 
-[회귀 테스트](test_check_mission.py)는 정상 로그의 사본에서 파지 생략, 재시도 실패, 들기·개방 누락, 시간 초과 등을 모의한다. 실제 기록은 ROS 시간과 시스템 경과 시간이 0.01초 이내로 일치하는지 확인한다. 테스트에서는 빈손 기준의 경계값과 두 시간 기록이 어긋난 경우도 검사한다.
+[회귀 테스트](test_check_mission.py)는 첫 파지 성공, 재시도 성공과 실패, 판정 경계값, 잘못된 관절값과 수신 시간 초과를 모의한다. 저장 로그에서는 재시도 시 닫기 → 빈손 판정 → 열기 → 다시 닫기 순서를 요구한다. 들기·개방 누락, 제한 시간 초과, ROS 시간과 시스템 경과 시간의 0.01초 초과 차이도 검사한다.
 
 </details>
 
