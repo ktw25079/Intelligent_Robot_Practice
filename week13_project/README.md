@@ -46,6 +46,8 @@ A에서 파지를 건너뛰어도 C 접근을 시도하도록 설정했다. 따�
 
 ### 2. 주요 코드
 
+[실행 순서](ire_final_project/ire_final_project/mission.py#L2828-L2944)에서 A와 C의 주행, 관측, 도킹, 팔 동작을 차례로 호출한다. [도착 판정](ire_final_project/ire_final_project/mission.py#L566-L580)은 지도 좌표를 받았을 때 목표까지의 거리를 검사한다. 좌표를 받지 못하면 이 검사를 건너뛴다.
+
 | 파일 | 내용 |
 | --- | --- |
 | [mission.py](ire_final_project/ire_final_project/mission.py) | 상태 기계, Nav2·MoveIt·그리퍼 호출, 마커·LiDAR 도킹, AMCL 재맞춤, A 직각 맞춤(`square_to_a_foot`) |
@@ -150,7 +152,7 @@ A에서 집게를 닫은 뒤 관절값이 −0.2 mm보다 작으면 한 번 더 
 | [가운데](results/logs/run_20261212_2129.log) | 0.76 mm | 127.20초 | 42.80초 |
 | [안쪽](results/logs/run_20261212_2134.log) | 0.78 mm | 113.32초 | 56.68초 |
 
-세 번 모두 첫 파지에서 물체를 잡은 것으로 판정했다. 재시도 효과는 이 세 건으로 평가할 수 없다. 당시 영상이 없어 놓은 뒤의 직립 여부도 확인할 수 없다.
+[실물 설정](docs/project-prep/field_team_125840_candidate.yaml#L27)에서 빈손 판정 기준은 −0.20 mm다. 세 번 모두 첫 파지의 관절값이 이 기준보다 0.91~0.98 mm 높아 [재시도](ire_final_project/ire_final_project/mission.py#L2704-L2723)를 실행하지 않았다. 이 세 건으로는 재시도의 성공률이나 물체를 놓은 뒤의 직립 상태를 판단할 수 없다.
 
 <details>
 <summary>저장된 6건과 실패 사례 검사</summary>
@@ -162,7 +164,7 @@ python3 check_mission.py
 python3 test_check_mission.py
 ~~~
 
-[회귀 테스트](test_check_mission.py)는 정상 로그의 사본에서 파지 생략, 재시도 실패, 들기·개방 누락, 시간 초과 등을 모의한다. 원본 로그는 그대로 둔다.
+[회귀 테스트](test_check_mission.py)는 정상 로그의 사본에서 파지 생략, 재시도 실패, 들기·개방 누락, 시간 초과 등을 모의한다. 실제 기록은 ROS 시간과 시스템 경과 시간이 0.01초 이내로 일치하는지 확인한다. 테스트에서는 빈손 기준의 경계값과 두 시간 기록이 어긋난 경우도 검사한다.
 
 </details>
 
