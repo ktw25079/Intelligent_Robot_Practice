@@ -32,6 +32,7 @@ from std_msgs.msg import String
 from tf2_ros import Buffer, TransformException, TransformListener
 
 from .bench_marker import BenchMarker
+from .grasp import confirm_a_grasp
 from .geometry import in_silhouette_range, item_row_face, objects_bearing, scan_round_near, silhouette_range
 from .lift_evidence import (body_patch_pixels, check_hand, check_object_rise, check_patch_bounds,
                             check_patches_after_closing, check_rise, check_visible_patches,
@@ -2574,7 +2575,9 @@ class Mission(Node):
         def latest():
             for msg in reversed(got):
                 if 'gripper_left_joint' in msg.name and Time.from_msg(msg.header.stamp).nanoseconds >= since:
-                    return float(msg.position[list(msg.name).index('gripper_left_joint')])
+                    index = list(msg.name).index('gripper_left_joint')
+                    if index < len(msg.position):
+                        return float(msg.position[index])
         try:
             return self.wait(latest, seconds, 'a fresh gripper reading')
         finally:
@@ -2702,25 +2705,19 @@ class Mission(Node):
             self.grip(False)
             self.pause(9.5 if self.cfg['simulation'] else .35)
             if a_foot and station.get('empty_jaw') is not None:
-                jaw = self.fresh_jaw()
-                if jaw < float(station['empty_jaw']):
-                    # 12-07 00:56: the jaw read -0.0020 (empty); 00:12 held the A object at +0.00104.
-                    self.get_logger().warn(f'A grasp empty (jaw {jaw:.5f} m); opening and trying once more')
+                def retry_pick(previous):
                     self.grip(True)
                     self.arm(pre, 'back to pre-grasp')
-                    goal = self.a_insert_check(goal, tag_goal, approach, station, 'retry')
-                    self.arm(goal, 'perceived pick (retry)')
+                    adjusted = self.a_insert_check(previous, tag_goal, approach, station, 'retry')
+                    self.arm(adjusted, 'perceived pick (retry)')
                     if pre_close < self.open_joint:
                         self.move_jaw(pre_close, 'pre-close')
                     self.grip(False)
                     self.pause(.35)
-                    jaw = self.fresh_jaw()
-                    if jaw < float(station['empty_jaw']):
-                        self.get_logger().warn(f'A grasp still empty after the retry (jaw {jaw:.5f} m); carrying on')
-                    else:
-                        self.get_logger().info(f'A retry holds the object (jaw {jaw:.5f} m)')
-                else:
-                    self.get_logger().info(f'A grasp holds the object (jaw {jaw:.5f} m)')
+                    return adjusted
+
+                goal = confirm_a_grasp(goal, float(station['empty_jaw']), self.fresh_jaw,
+                                       retry_pick, self.get_logger())
             if room == 'B' and not self.cfg['simulation'] and station.get('lift_regardless'):
                 try:
                     self.verified_b_lift(goal, target, view)
@@ -2881,8 +2878,9 @@ class Mission(Node):
             self.bench_align_marker(bench_marker)
         route = (room,) if self.at_b else (room, 'C')
         legs = cfg.get('nav_via') or {}
-        # The course scores the approach to C separately. A skipped pick can still reach DONE.
-        soft_a = room == 'A' and not self.at_b and cfg.get('continue_after_a_failure', True)
+        # Only scoring runs may continue to C after a skipped A pick.
+        soft_a = (room == 'A' and not self.at_b
+                  and cfg.get('continue_after_a_failure', cfg['simulation']) is True)
         a_failed = None
         for previous, station in zip(('Start',) + route, route):
             if station == 'C':
