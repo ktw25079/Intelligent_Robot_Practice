@@ -27,8 +27,10 @@ stations:
   A: {id: 0, marker_size: [0.025, 0.050], offset: [0.021, 0.0, 0.114], shelf_to_marker: -0.115, scan_foot_width: 0.084, scan_foot_to_grasp: 0.03, scan_noise_limit: 0.015, scan_foot_side_limit: 0.04, scan_foot_deeper: [-0.01, 0.07], empty_jaw: -0.0002, dock_across_limit: 0.035, view_point: [2.330, -0.516], face_yaw: -1.609}  # ID 0인 두 마커 면의 크기를 LiDAR로 구분한다. offset은 마커에서 파지점까지의 [안쪽, 왼쪽, 위] 거리 추정값(m)이다.
   # A의 스캔 높이에는 상자 대신 폭 약 8.2 cm인 받침이 보인다. 받침 앞면을 기준으로 파지 위치를 보정한다.
   B: {shelf_to_object: null}  # B는 마커 없이 SAM 2 마스크 폭으로 거리를 추정하고 목표보다 14 cm 앞에서 다시 측정한다.
-  # A는 닫힌 관절값이 empty_jaw 미만이면 한 번 더 집는다. 재시도 후에도 빈손이면 경고를 남기고 계속 이동한다.
+  # A의 관절값이 empty_jaw 미만이면 한 번 더 집는다. 두 번째에도 비어 있으면 들어 올리지 않는다.
   # C에서 측면 오차 0.026 m로 도킹이 중단된 뒤 허용값을 A 0.035 m, C 0.045 m로 나눴다.
   C: {marker_size: [0.025, 0.050], dock_across_limit: 0.045, view_point: [2.616, -0.882], face_yaw: 1.532}  # 같은 ID 1의 25·50 mm 면. 도착 후 정지 LiDAR가 shelf_to_marker(-0.115) 뒤 벽을 보는 쪽으로 고른다. 실패하면 marker_xy [x, y](지도)를 넣거나 보이는 면 하나로 고정한다
 # face_yaw(A −1.609, C 1.532)는 12-07 16:55 추가한 추정값이다. Gazebo 사진 맞춤 상자 정면이고, 지도 기준으로 상자 안쪽을 향한다. 마커 방향이 이 값에서 23°(marker_normal_limit 0.40) 넘게 틀리면 이 방향으로 접근한다. 실물에서 'tag direction … off the mapped face' 경고가 정상 위치에서도 나오면 값을 고친다.
 # C 관측 자세와 B 상판 시선(view_point)은 field_team_measured.yaml에서 상속한다. B 관측 자세만 위에서 마커 판독 거리에 맞춰 덮어쓴다.
+# A에 도착하지 못하거나 파지가 실패하면 C로 출발하지 않는다.
+continue_after_a_failure: false
