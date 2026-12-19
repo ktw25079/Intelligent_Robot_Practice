@@ -26,6 +26,22 @@ class MissionEvidence(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check_attempt(self.log.replace(old, new))
 
+    def test_grasp_threshold(self):
+        for value in ("-0.00020", "-0.00019"):
+            log = self.log.replace("0.00071 m", value + " m")
+            self.assertEqual(check_attempt(log)[2], float(value))
+        with self.assertRaises(ValueError):
+            check_attempt(self.log.replace("0.00071 m", "-0.00021 m"))
+
+    def test_inconsistent_clocks(self):
+        log = self.log.replace("wall=133.28s", "wall=133.29s")
+        self.assertEqual(check_attempt(log)[0], 133.28)
+        for stamp in ("133.28", "137.73"):
+            with self.subTest(stamp=stamp):
+                log = self.log.replace(f"wall={stamp}s", "wall=180.00s")
+                with self.assertRaisesRegex(ValueError, "durations disagree"):
+                    check_attempt(log)
+
     def test_retry_can_recover(self):
         log = self.log.replace("A grasp holds the object", "A retry holds the object")
         self.assertEqual(check_attempt(log)[:2], (133.28, 137.73))

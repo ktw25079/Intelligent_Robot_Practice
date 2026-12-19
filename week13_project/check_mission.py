@@ -37,8 +37,8 @@ def check_attempt(log):
     place, _ = find("phase=PLACE")
     target, _ = find("MoveIt executed perceived place")
     released, _ = find("phase=RELEASED")
-    end, clock = find(r"Place \+ 2 s: ROS=([\d.]+)s .*")
-    home, finish = find(r"complete incl\. withdrawal: ROS=([\d.]+)s .*")
+    end, clock = find(r"Place \+ 2 s: ROS=([\d.]+)s wall=([\d.]+)s .*")
+    home, finish = find(r"complete incl\. withdrawal: ROS=([\d.]+)s wall=([\d.]+)s")
     done, _ = find("phase=DONE")
     if not (pick < grip < lift < carry < nav < place < target < released < end < home < done):
         raise ValueError("Missing or out-of-order handling evidence")
@@ -50,6 +50,11 @@ def check_attempt(log):
     if not math.isfinite(jaw) or jaw < -0.0002:
         raise ValueError("Gripper below the final A empty-hand threshold")
     total, withdrawal = float(clock[1]), float(finish[1])
+    # Both clocks are logged to 0.01 s on the physical robot.
+    for timing in (clock, finish):
+        ros, wall = float(timing[1]), float(timing[2])
+        if not math.isfinite(ros + wall) or abs(round(ros*100) - round(wall*100)) > 1:
+            raise ValueError("ROS and wall-clock durations disagree")
     wait = events[end][0] - events[released][0]
     if not (2 <= wait <= 2.1 and 0 < total <= LIMIT_S and withdrawal >= total):
         raise ValueError("Check release wait and mission deadline")
