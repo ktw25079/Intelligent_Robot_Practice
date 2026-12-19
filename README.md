@@ -2,7 +2,7 @@
 
 “A 지점으로 가”, “C 지점으로 가”라는 두 명령을 받으면 로봇이 A에서 물체를 집어 C로 옮깁니다. ROS 2에서 Nav2 주행과 MoveIt 팔 동작을 연결했습니다. 실물 시험에서 빈손으로 출발하는 문제가 생겨, 그리퍼를 닫은 뒤 관절값을 읽고 파지를 한 번 더 시도하도록 했습니다.
 
-**12월 12일에는 상자 위치를 바꿔 가며 3회 연속 완주했습니다.** 주행 타이머를 시작한 뒤 C에서 그리퍼를 열고 2초가 지날 때까지 113.32~133.28초가 걸렸습니다. 가장 긴 주행도 제한 시간 170초보다 36.72초 빨랐습니다.
+**상자 위치를 바꾼 실물 시험에서 3회 연속 완주했습니다.** 12월 12일 세 주행 모두 첫 시도에 물체를 잡았습니다. 주행 시작부터 C에서 그리퍼를 열고 2초가 지날 때까지 113.32~133.28초가 걸려, 가장 긴 주행도 제한 시간 170초보다 36.72초 빨랐습니다.
 
 [실물 시연 MP4 · 12월 9일](week13_project/results/videos/run_20261209.mp4?raw=true) · [기말 프로젝트](week13_project/README.md) · [미션 코드](week13_project/ire_final_project/ire_final_project/mission.py) · [코드 출처와 담당 범위](docs/PROVENANCE.md)
 
@@ -19,14 +19,16 @@
 
 사진은 **12월 9일 시연 영상**의 네 장면입니다. 이때 기록은 117.01초였습니다. 이후 도착 판정과 출발 위치 보정을 개선했습니다. 12월 12일에는 [실행 로그](week13_project/README.md#결과)로 파지와 개방 순서를 확인했고, 놓은 물체의 직립 상태는 촬영하지 않았습니다.
 
-## 실물에서 해결한 문제
+## 실물에서 발견한 문제와 대응
 
 | 관찰한 문제 | 적용한 방법 |
 | --- | --- |
-| 로봇이 출발하자마자 도착 신호를 받음 | [도착 위치 재확인](week13_project/ire_final_project/ire_final_project/mission.py#L566-L580) 후 목표까지 0.45 m 넘게 남으면 최대 두 번 재시도 |
-| 물체를 잡지 못한 채 운반을 시작함 | 닫힌 그리퍼의 [관절값이 −0.2 mm 미만](week13_project/ire_final_project/ire_final_project/mission.py#L2704-L2723)이면 한 번 더 파지 |
+| 로봇이 출발하자마자 도착 신호를 받음 | [도착 위치 재확인](week13_project/ire_final_project/ire_final_project/mission.py#L567-L580) 후 목표까지 0.45 m 넘게 남으면 최대 두 번 재시도 |
+| 물체를 잡지 못한 채 운반을 시작함 | 닫힌 그리퍼의 [관절값이 −0.2 mm 미만](week13_project/ire_final_project/ire_final_project/mission.py#L2707-L2720)이면 한 번 더 파지 |
 | 카메라 화면을 켜면 C로 가는 중 시간 초과 | 영상 전송 중 관절·주행 데이터 수신이 2.5 Hz에서 1.0 Hz로 떨어져 화면을 선택 실행으로 변경 |
-| 출발 위치 오차가 주행에 누적됨 | [정지 상태의 LiDAR 스캔과 지도 벽을 정렬](week13_project/ire_final_project/ire_final_project/mission.py#L1085-L1137)해 출발 위치 보정 |
+| 출발 위치 오차가 주행에 누적됨 | [정지 상태의 LiDAR 스캔과 지도 벽을 정렬](week13_project/ire_final_project/ire_final_project/mission.py#L1086-L1138)해 출발 위치 보정 |
+
+시연에서는 파지에 실패해도 C 접근 점수를 받을 수 있어 이동을 허용했습니다. 이후 실물 운반 설정을 바꿔 **재시도에도 빈손이면 물체를 들어 올리기 전에 멈추도록** 했습니다. 변경한 판정은 [모의 테스트](week13_project/test_check_mission.py)로 확인했습니다. [실물 기록과 판정 기준](week13_project/README.md#운반-기록-판정-기준)
 
 <a href="week13_project/results/mission_timing.json"><picture><source media="(prefers-color-scheme: dark)" srcset="week13_project/screenshots/mission-time-dark.png"><img src="week13_project/screenshots/mission-time.png" width="100%" alt="TurtleBot3 자율 운반 6건의 구간별 시간 및 170초 제한선"></picture></a>
 
