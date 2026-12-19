@@ -30,7 +30,7 @@ def check_attempt(log):
         return matches[0]
 
     pick, _ = find("phase=PICK")
-    grip, held = find(r"A (?:grasp|retry) holds the object \(jaw (-?\d+\.\d+) m\)")
+    grip, held = find(r"A (?P<attempt>grasp|retry) holds the object \(jaw (-?\d+\.\d+) m\)")
     lift, _ = find("MoveIt executed lift")
     carry, _ = find("MoveIt executed carry above base")
     nav, _ = find("phase=NAV_C")
@@ -42,11 +42,21 @@ def check_attempt(log):
     done, _ = find("phase=DONE")
     if not (pick < grip < lift < carry < nav < place < target < released < end < home < done):
         raise ValueError("Missing or out-of-order handling evidence")
-    if not any("executed gripper close" in m for _, m in events[pick:grip]):
-        raise ValueError("No gripper close before grasp")
+    moves = []
+    for _, msg in events[pick:grip]:
+        if match := re.search(r"executed gripper (open|close)\b", msg):
+            moves.append(match[1])
+        elif msg.startswith("A grasp empty"):
+            moves.append("empty")
+    # The first open command prepares the fingers for picking.
+    if moves[:1] == ["open"]:
+        moves.pop(0)
+    expected = ["close", "empty", "open", "close"] if held["attempt"] == "retry" else ["close"]
+    if moves != expected:
+        raise ValueError(f"Unexpected A grasp sequence: {moves}")
     if not any("executed gripper open" in m for _, m in events[target:released]):
         raise ValueError("No gripper open at C")
-    jaw = float(held[1])
+    jaw = float(held[2])
     if not math.isfinite(jaw) or jaw < -0.0002:
         raise ValueError("Gripper below the final A empty-hand threshold")
     total, withdrawal = float(clock[1]), float(finish[1])
